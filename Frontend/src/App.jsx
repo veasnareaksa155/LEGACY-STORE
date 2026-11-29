@@ -61,8 +61,45 @@ function App() {
   const [sortBy, setSortBy] = useState("latest");
 
   // Multi-Page SPA View State ('home' | 'shop' | 'about' | 'lookbook' | 'contact' | 'account' | 'admin' | 'delivery' | '404')
-  const [activePage, setActivePage] = useState("home");
-  const [invalidRoutePath, setInvalidRoutePath] = useState("");
+  const [activePage, setActivePage] = useState(() => {
+    const path = (window.location.pathname || "").toLowerCase();
+    const search = (window.location.search || "").toLowerCase();
+    if (path === "/" || path === "" || path === "/home" || path === "/home/") {
+      return "home";
+    }
+    if (
+      path === "/shop" ||
+      path === "/shop/" ||
+      path === "/collections" ||
+      path === "/collections/"
+    ) {
+      return "shop";
+    }
+    if (path === "/about" || path === "/about/") return "about";
+    if (path === "/contact" || path === "/contact/") return "contact";
+    if (path === "/lookbook" || path === "/lookbook/") return "lookbook";
+    if (
+      path === "/account" ||
+      path === "/account/" ||
+      path === "/profile" ||
+      path === "/profile/" ||
+      path === "/dashboard" ||
+      path === "/dashboard/"
+    ) {
+      return "account";
+    }
+    if (path === "/legacy-store-reaksa" || path === "/legacy-store-reaksa/") {
+      return "admin";
+    }
+    if (path === "/delivery" || path === "/delivery/") return "delivery";
+    if (path.startsWith("/product/") || search.includes("product=")) {
+      return "product";
+    }
+    return "404";
+  });
+  const [invalidRoutePath, setInvalidRoutePath] = useState(() => {
+    return window.location.pathname || "";
+  });
 
   // Modals & Drawers state
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -92,7 +129,7 @@ function App() {
 
   const [appliedPromo, setAppliedPromo] = useState(null);
 
-  // Authenticated User Profile State (persisted in localStorage)
+  // Authenticated User Profile State (persisted in localStorage, storefront strictly 'user')
   const [currentUser, setCurrentUser] = useState(() => {
     try {
       const saved = localStorage.getItem("alexandre_luxe_user");
@@ -102,14 +139,36 @@ function App() {
     }
   });
 
-  const [userSessionRole, setUserSessionRole] = useState(() => {
-    return currentUser?.role === "admin" ? "admin" : "user";
+  // Storefront session role is always 'user' so admin badges/buttons never leak onto '/'
+  const [userSessionRole, setUserSessionRole] = useState("user");
+
+  // Isolated Admin Gateway Session (stored strictly in sessionStorage with 2h expiry)
+  const [adminSession, setAdminSession] = useState(() => {
+    try {
+      const raw = sessionStorage.getItem("lx_admin_gateway_session");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (
+        parsed &&
+        parsed.verified === true &&
+        parsed.role === "admin" &&
+        parsed.expiresAt > Date.now()
+      ) {
+        return parsed;
+      }
+      sessionStorage.removeItem("lx_admin_gateway_session");
+      return null;
+    } catch {
+      return null;
+    }
   });
 
-  // Keep userSessionRole strictly synchronized with currentUser state
-  useEffect(() => {
-    setUserSessionRole(currentUser?.role === "admin" ? "admin" : "user");
-  }, [currentUser]);
+  const isVerifiedAdminSession = Boolean(
+    adminSession &&
+      adminSession.verified === true &&
+      adminSession.role === "admin" &&
+      adminSession.expiresAt > Date.now(),
+  );
 
   // Save current user to localStorage
   useEffect(() => {
@@ -260,10 +319,24 @@ function App() {
   // Cart operations with Strict Stock Validation
   const handleAddToCart = (
     product,
-    quantity = 1,
-    size = null,
-    color = null,
+    param2 = 1,
+    param3 = null,
+    param4 = null,
   ) => {
+    let quantity = 1;
+    let size = null;
+    let color = null;
+
+    if (typeof param2 === "number") {
+      quantity = param2;
+      size = param3;
+      color = param4;
+    } else {
+      size = param2;
+      color = param3;
+      quantity = typeof param4 === "number" ? param4 : 1;
+    }
+
     const itemSize = size || (product.sizes && product.sizes[0]) || "Standard";
     const itemColor =
       color || (product.colors && product.colors[0]) || "Standard";
@@ -274,7 +347,7 @@ function App() {
         : 50;
 
     let wasCapped = false;
-    let addedQuantity = quantity;
+    let addedQuantity = Math.max(1, Number(quantity) || 1);
 
     setCartItems((prevItems) => {
       const existingIndex = prevItems.findIndex(
@@ -292,7 +365,7 @@ function App() {
         return prevItems;
       }
 
-      if (totalInCartForProduct + quantity > availableStock) {
+      if (totalInCartForProduct + addedQuantity > availableStock) {
         wasCapped = true;
         addedQuantity = availableStock - totalInCartForProduct;
       }
@@ -310,7 +383,7 @@ function App() {
           {
             id: product.id,
             name: product.name,
-            price: product.price,
+            price: Number(product.price) || 0,
             image_url: product.image_url,
             size: itemSize,
             color: itemColor,
@@ -348,8 +421,81 @@ function App() {
     }
   };
 
-  const handleBuyNow = (product, size, color) => {
-    handleAddToCart(product, size, color, 1);
+  const handleBuyNow = (product, param2, param3, param4) => {
+    let quantity = 1;
+    let size = null;
+    let color = null;
+
+    if (typeof param2 === "number") {
+      quantity = param2;
+      size = param3;
+      color = param4;
+    } else {
+      size = param2;
+      color = param3;
+      quantity = typeof param4 === "number" ? param4 : 1;
+    }
+
+    const itemSize = size || (product.sizes && product.sizes[0]) || "Standard";
+    const itemColor =
+      color || (product.colors && product.colors[0]) || "Standard";
+    const safeQty = Math.max(1, Number(quantity) || 1);
+
+    const availableStock =
+      product.stock !== undefined && product.stock !== null
+        ? Number(product.stock)
+        : 50;
+
+    let alreadyInBag = false;
+
+    setCartItems((prevItems) => {
+      const existingIndex = prevItems.findIndex(
+        (i) =>
+          i.id === product.id &&
+          i.size === itemSize &&
+          i.color === itemColor,
+      );
+
+      if (existingIndex > -1) {
+        alreadyInBag = true;
+        // Already in bag: do not duplicate, ensure adequate quantity
+        const updated = [...prevItems];
+        if (safeQty > updated[existingIndex].quantity) {
+          updated[existingIndex].quantity = Math.min(safeQty, availableStock);
+        }
+        return updated;
+      } else {
+        // Not in bag yet: add it cleanly
+        const finalQty = Math.min(safeQty, availableStock);
+        return [
+          ...prevItems,
+          {
+            id: product.id,
+            name: product.name,
+            price: Number(product.price) || 0,
+            image_url: product.image_url,
+            size: itemSize,
+            color: itemColor,
+            quantity: finalQty,
+            stock: availableStock,
+          },
+        ];
+      }
+    });
+
+    if (!alreadyInBag) {
+      notification.success({
+        message: "ITEM READY FOR CHECKOUT",
+        description: `${safeQty}x ${product.name} (${itemSize}) selected for instant VIP purchase.`,
+        placement: "bottomRight",
+        duration: 2.5,
+      });
+    }
+
+    // Close any open cart drawer
+    setCartOpen(false);
+
+    // Proceed to checkout:
     if (!currentUser) {
       setAuthModalOpen(true);
       notification.info({
@@ -491,8 +637,10 @@ function App() {
   const handleLogout = () => {
     setCurrentUser(null);
     setUserSessionRole("user");
+    setAdminSession(null);
     try {
       localStorage.removeItem("alexandre_luxe_user");
+      sessionStorage.removeItem("lx_admin_gateway_session");
     } catch (e) {
       console.error(e);
     }
@@ -502,6 +650,23 @@ function App() {
       description: "You have been signed out of your account.",
       placement: "bottomRight",
       duration: 2,
+    });
+  };
+
+  const handleAdminLogout = () => {
+    setAdminSession(null);
+    try {
+      sessionStorage.removeItem("lx_admin_gateway_session");
+    } catch (e) {
+      console.error(e);
+    }
+    setActivePage("home");
+    window.history.pushState({}, "", "/");
+    notification.info({
+      message: "ADMIN SESSION LOCKED",
+      description: "Your executive admin session has been securely signed out.",
+      placement: "bottomRight",
+      duration: 2.5,
     });
   };
 
@@ -553,8 +718,11 @@ function App() {
       ) {
         setActivePage("account");
       }
-      // 7. Admin Executive Dashboard
-      else if (path === "/admin" || path === "/admin/") {
+      // 7. Admin Executive Dashboard (Private Secret Route)
+      else if (
+        path === "/legacy-store-reaksa" ||
+        path === "/legacy-store-reaksa/"
+      ) {
         setActivePage("admin");
       }
       // 8. Delivery Driver App
@@ -599,9 +767,9 @@ function App() {
       window.history.pushState({}, "", "/delivery");
     } else if (
       activePage === "admin" &&
-      window.location.pathname !== "/admin"
+      window.location.pathname !== "/legacy-store-reaksa"
     ) {
-      window.history.pushState({}, "", "/admin");
+      window.history.pushState({}, "", "/legacy-store-reaksa");
     } else if (
       activePage === "product" &&
       selectedProduct &&
@@ -647,12 +815,7 @@ function App() {
 
   // Handle Admin Isolated Full-Screen Layout vs Store Customer Layout
   if (activePage === "admin") {
-    const isVerifiedAdmin =
-      currentUser &&
-      currentUser.role === "admin" &&
-      userSessionRole === "admin";
-
-    if (isVerifiedAdmin) {
+    if (isVerifiedAdminSession) {
       return (
         <ConfigProvider theme={luxuryTheme}>
           <AdminDashboardPage
@@ -663,48 +826,43 @@ function App() {
               loadData();
               setActivePage("home");
             }}
-            onLogout={handleLogout}
+            onLogout={handleAdminLogout}
           />
         </ConfigProvider>
       );
-    } else if (currentUser && currentUser.role !== "admin") {
-      // Normal customer is signed in, but visiting /admin - Deny access
+    } else if (currentUser && !adminSession) {
+      // Signed-in storefront customer visiting /admin without verified Admin Gateway token
       return (
         <ConfigProvider theme={luxuryTheme}>
           <div className="relative min-h-screen bg-black text-white flex items-center justify-center p-4 sm:p-6 overflow-hidden">
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-neutral-900 via-neutral-950 to-black opacity-95" />
-            <div className="relative z-20 w-full max-w-md bg-neutral-900/90 border border-neutral-800 rounded-2xl p-6 sm:p-8 text-center shadow-2xl backdrop-blur-xl">
-              <div className="w-16 h-16 rounded-full bg-red-950/60 border border-red-500/40 text-red-400 flex items-center justify-center mx-auto mb-4">
-                <CrownOutlined className="text-2xl" />
-              </div>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-red-400 block mb-1">
-                403 • ACCESS RESTRICTED
-              </span>
-              <h2 className="text-xl sm:text-2xl font-serif font-black uppercase text-white mb-2">
-                SUPERADMIN REQUIRED
-              </h2>
-              <p className="text-xs text-neutral-400 mb-6 leading-relaxed">
-                You are currently signed in as <strong className="text-white">{currentUser.name || currentUser.email}</strong>. This executive portal is strictly restricted to verified Maison Administrators.
-              </p>
-              <div className="flex flex-col gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActivePage("home");
-                    window.history.pushState({}, "", "/");
-                  }}
-                  className="w-full bg-white hover:bg-neutral-200 text-black font-extrabold text-xs uppercase tracking-wider py-3 rounded-xl transition-all cursor-pointer shadow-md"
-                >
-                  Return to Boutique
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="w-full bg-neutral-800/80 hover:bg-neutral-800 text-neutral-300 hover:text-white font-semibold text-xs py-2.5 rounded-xl border border-neutral-700/60 transition-all cursor-pointer"
-                >
-                  Sign Out / Switch Account
-                </button>
-              </div>
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-900 via-zinc-950 to-black opacity-95" />
+            <div className="relative z-20 w-full max-w-md">
+              <AdminAuthModal
+                open={true}
+                onClose={() => {
+                  setActivePage("home");
+                  window.history.pushState({}, "", "/");
+                }}
+                onLoginSuccess={(userData) => {
+                  const verifiedToken = {
+                    id: userData.id,
+                    email: userData.email,
+                    name: userData.name,
+                    role: "admin",
+                    verified: true,
+                    verifiedAt: Date.now(),
+                    expiresAt: Date.now() + 2 * 60 * 60 * 1000,
+                  };
+                  try {
+                    sessionStorage.setItem(
+                      "lx_admin_gateway_session",
+                      JSON.stringify(verifiedToken),
+                    );
+                  } catch (e) {}
+                  setAdminSession(verifiedToken);
+                  setActivePage("admin");
+                }}
+              />
             </div>
           </div>
         </ConfigProvider>
@@ -742,8 +900,22 @@ function App() {
                   window.history.pushState({}, "", "/");
                 }}
                 onLoginSuccess={(userData) => {
-                  setCurrentUser(userData);
-                  setUserSessionRole("admin");
+                  const verifiedToken = {
+                    id: userData.id,
+                    email: userData.email,
+                    name: userData.name,
+                    role: "admin",
+                    verified: true,
+                    verifiedAt: Date.now(),
+                    expiresAt: Date.now() + 2 * 60 * 60 * 1000,
+                  };
+                  try {
+                    sessionStorage.setItem(
+                      "lx_admin_gateway_session",
+                      JSON.stringify(verifiedToken),
+                    );
+                  } catch (e) {}
+                  setAdminSession(verifiedToken);
                   setActivePage("admin");
                 }}
               />
@@ -883,16 +1055,14 @@ function App() {
           )}
         </main>
 
-        {/* Auth Modal (Login for Client VIP / Admin Dashboard) */}
+        {/* Auth Modal (Login for Client VIP Storefront) */}
         <AuthModal
           open={authModalOpen}
           onClose={() => setAuthModalOpen(false)}
           onLoginSuccess={(userData) => {
-            setCurrentUser(userData);
-            setUserSessionRole(userData.role);
-            if (userData.role === "admin") {
-              setActivePage("admin");
-            } else if (cartItems.length > 0) {
+            setCurrentUser({ ...userData, role: "user" });
+            setUserSessionRole("user");
+            if (cartItems.length > 0) {
               setCheckoutOpen(true);
             } else {
               setActivePage("account");

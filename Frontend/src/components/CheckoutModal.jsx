@@ -467,7 +467,7 @@ const CheckoutModal = ({
   }, [open, currentUser, form]);
 
   const subtotal = cartItems.reduce(
-    (sum, item) => sum + Number(item.price) * item.quantity,
+    (sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 1),
     0,
   );
 
@@ -549,7 +549,7 @@ const CheckoutModal = ({
           product_id: item.id ? (Number(item.id) || 1) : 1,
           product_name: item.name || "Luxury Item",
           price: Number(item.price) || 0.01,
-          quantity: item.quantity,
+          quantity: Math.max(1, Number(item.quantity) || 1),
           size: item.size || null,
           color: item.color || null,
         })),

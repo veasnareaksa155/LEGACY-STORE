@@ -629,17 +629,10 @@ const UserAccountPage = ({
                   <h1 className="text-2xl sm:text-3xl font-black font-serif uppercase tracking-tight text-neutral-950 m-0 leading-tight">
                     {profile.name}
                   </h1>
-                  {currentUser?.role === "admin" ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-950 text-amber-400 border border-amber-400/70 text-[10.5px] font-mono font-black uppercase tracking-wider shadow-xs">
-                      <CrownOutlined className="text-amber-400 text-xs" />
-                      <span>SUPERADMIN</span>
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-neutral-950 text-[10.5px] font-mono font-black uppercase tracking-wider shadow-xs">
-                      <CrownOutlined className="text-neutral-950 text-xs" />
-                      <span>{profile.tier || "BLACK DIAMOND VIP"}</span>
-                    </span>
-                  )}
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-neutral-950 text-[10.5px] font-mono font-black uppercase tracking-wider shadow-xs">
+                    <CrownOutlined className="text-neutral-950 text-xs" />
+                    <span>{profile.tier || "BLACK DIAMOND VIP"}</span>
+                  </span>
                 </div>
 
                 {/* Contact Pill Chips */}
@@ -658,20 +651,6 @@ const UserAccountPage = ({
 
                 {/* Profile Action Buttons */}
                 <div className="flex flex-wrap items-center gap-2.5 pt-1.5">
-                  {currentUser?.role === "admin" && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onNavigateAdmin ? onNavigateAdmin() : undefined
-                      }
-                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-black text-xs font-mono font-black uppercase tracking-wider transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2 active:scale-95"
-                      title="Open Executive Admin Dashboard"
-                    >
-                      <CrownOutlined className="text-black text-xs" />
-                      <span>ADMIN DASHBOARD</span>
-                    </button>
-                  )}
-
                   <button
                     type="button"
                     onClick={handleOpenEditModal}

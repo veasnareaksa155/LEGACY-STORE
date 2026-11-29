@@ -5,26 +5,34 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Seed SuperAdmin Users
+        // Load admin & driver seed passwords strictly from .env (fallback to random 24-char secret)
+        $adminPassword = env('ADMIN_SEED_PASSWORD') ?: Str::random(24);
+        $driverPassword = env('DRIVER_SEED_PASSWORD') ?: Str::random(24);
+
+        if (!env('ADMIN_SEED_PASSWORD') && $this->command) {
+            $this->command->warn('ADMIN_SEED_PASSWORD not set in .env — generated random 24-char admin password for security.');
+        }
+
         User::updateOrCreate(
-            ['email' => 'admin@alexandreluxe.com'],
+            ['email' => env('ADMIN_PRIMARY_EMAIL', 'admin@alexandreluxe.com')],
             [
                 'name' => 'SuperAdmin Alexandre',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make($adminPassword),
                 'role' => 'admin',
             ]
         );
 
         User::updateOrCreate(
-            ['email' => 'admin@legacystore.com'],
+            ['email' => env('ADMIN_SECONDARY_EMAIL', 'admin@legacystore.com')],
             [
                 'name' => 'SuperAdmin Legacy',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make($adminPassword),
                 'role' => 'admin',
             ]
         );
@@ -34,7 +42,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'driver@alexandreluxe.com'],
             [
                 'name' => 'Sokha Express Courier',
-                'password' => Hash::make('driver123'),
+                'password' => Hash::make($driverPassword),
                 'phone' => '+855 12 888 999',
                 'role' => 'driver',
                 'vehicle_tag' => 'PP-9921',
@@ -46,7 +54,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'vibol@alexandreluxe.com'],
             [
                 'name' => 'Vibol Logistics Express',
-                'password' => Hash::make('driver123'),
+                'password' => Hash::make($driverPassword),
                 'phone' => '+855 12 777 666',
                 'role' => 'driver',
                 'vehicle_tag' => 'PP-7712',

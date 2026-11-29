@@ -833,7 +833,7 @@ const ProductDetailPage = ({
                     type="button"
                     onClick={() => {
                       if (onBuyNow) {
-                        onBuyNow(product, selectedSize, selectedColor);
+                        onBuyNow(product, selectedSize, selectedColor, quantity);
                       } else {
                         handleAddToCartClick();
                       }

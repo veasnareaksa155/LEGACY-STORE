@@ -320,19 +320,6 @@ const Navbar = ({
                 </button>
               </div>
 
-              {/* Desktop Admin Portal Shortcut (Only visible when logged in as Admin) */}
-              {user && (user.role === "admin" || userRole === "admin") && (
-                <button
-                  type="button"
-                  onClick={() => onNavigatePage("admin")}
-                  className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black hover:bg-neutral-800 text-amber-400 border border-amber-500/50 text-[11px] font-mono font-bold tracking-wider uppercase transition-all shadow-xs cursor-pointer active:scale-95"
-                  title="Open Admin Management Panel"
-                >
-                  <CrownOutlined className="text-amber-400 text-xs" />
-                  <span>ADMIN</span>
-                </button>
-              )}
-
               {/* Account Button (Desktop) - Navigates to Personal User Account */}
               <button
                 onClick={() => {
@@ -608,15 +595,9 @@ const Navbar = ({
                         {user.name}
                       </h4>
                       <div className="mt-1 flex items-center gap-1.5">
-                        {user.role === "admin" || userRole === "admin" ? (
-                          <span className="bg-amber-500 text-black text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded shadow-xs inline-flex items-center gap-1">
-                            <CrownOutlined className="text-[10px]" /> SUPERADMIN
-                          </span>
-                        ) : (
-                          <span className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded inline-flex items-center gap-1">
-                            <CrownOutlined className="text-[10px] text-amber-400" /> VIP CLIENTELE
-                          </span>
-                        )}
+                        <span className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded inline-flex items-center gap-1">
+                          <CrownOutlined className="text-[10px] text-amber-400" /> VIP CLIENTELE
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -797,19 +778,6 @@ const Navbar = ({
                     </button>
                   )}
                 </div>
-
-                {(user.role === "admin" || userRole === "admin") && (
-                  <button
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      onNavigatePage("admin");
-                    }}
-                    className="w-full text-xs font-extrabold text-black bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400 hover:from-amber-300 hover:to-amber-400 py-2.5 px-3 rounded-lg shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 uppercase font-mono tracking-wider"
-                  >
-                    <CrownOutlined className="text-black" />
-                    <span>Open Admin Dashboard</span>
-                  </button>
-                )}
               </div>
             ) : (
               <button

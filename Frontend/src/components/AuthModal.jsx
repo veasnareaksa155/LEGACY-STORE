@@ -85,12 +85,13 @@ const AuthModal = ({ open, onClose, onLoginSuccess }) => {
     try {
       const res = await loginUser({
         email: values.email,
-        password: values.password || "password123",
+        password: values.password || "",
       });
 
       const apiUser = res.data || res;
-      // Strict role check: Only backend-verified admin accounts receive the admin role
-      const sessionRole = apiUser.role === "admin" ? "admin" : "user";
+      // Storefront AuthModal strictly creates standard VIP client sessions.
+      // Admin Dashboard access is isolated behind the dedicated /admin gateway.
+      const sessionRole = "user";
 
       const userData = {
         id: apiUser.id || Date.now(),
@@ -112,14 +113,8 @@ const AuthModal = ({ open, onClose, onLoginSuccess }) => {
       };
 
       notification.success({
-        message:
-          sessionRole === "admin"
-            ? "ADMIN ACCESS GRANTED"
-            : "VIP CLIENT LOGGED IN",
-        description:
-          sessionRole === "admin"
-            ? "Welcome to LEGACY Admin Management Panel."
-            : `Welcome back to your VIP account, ${userData.name}!`,
+        message: "VIP CLIENT LOGGED IN",
+        description: `Welcome back to your VIP account, ${userData.name}!`,
         placement: "bottomRight",
         duration: 2.5,
       });

@@ -82,10 +82,13 @@ const CartDrawer = ({
   const standardFee = Number(deliverySettings.standardDeliveryFee ?? 2);
 
   const subtotal = cartItems.reduce(
-    (sum, item) => sum + Number(item.price) * item.quantity,
+    (sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 1),
     0,
   );
-  const totalItemCount = cartItems.reduce((acc, i) => acc + i.quantity, 0);
+  const totalItemCount = cartItems.reduce(
+    (acc, i) => acc + (Number(i.quantity) || 1),
+    0,
+  );
   const progressPercent = Math.min(
     100,
     Math.round((subtotal / freeShippingThreshold) * 100),

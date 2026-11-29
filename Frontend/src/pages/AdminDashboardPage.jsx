@@ -1555,13 +1555,20 @@ const AdminDashboardPage = ({
     setLoading(true);
     try {
       if (editingUser) {
+        const updatePayload = { ...values };
+        if (!updatePayload.password || !updatePayload.password.trim()) {
+          delete updatePayload.password;
+        }
         try {
-          await updateUser(editingUser.id, values);
+          await updateUser(editingUser.id, updatePayload);
         } catch (apiErr) {
           console.warn("API update failed, updating local state:", apiErr);
         }
+        const { password: _ignoredPwd, ...safeLocalUpdates } = updatePayload;
         setUsers((prev) =>
-          prev.map((u) => (u.id === editingUser.id ? { ...u, ...values } : u)),
+          prev.map((u) =>
+            u.id === editingUser.id ? { ...u, ...safeLocalUpdates } : u,
+          ),
         );
         notification.success({
           message: "USER UPDATED",
@@ -1630,6 +1637,9 @@ const AdminDashboardPage = ({
       name: usr.name,
       email: usr.email,
       role: usr.role || "user",
+      phone: usr.phone || "",
+      vehicle_tag: usr.vehicle_tag || "",
+      password: "",
     });
     setUserModalOpen(true);
   };
@@ -1932,7 +1942,7 @@ const AdminDashboardPage = ({
       dataIndex: "category",
       key: "category",
       render: (cat, record) => (
-        <span className="text-[10px] font-extrabold uppercase px-2.5 py-1 bg-neutral-100 text-neutral-900 rounded border border-neutral-300 inline-block font-mono">
+        <span className="text-[10px] font-extrabold uppercase px-2.5 py-1 bg-indigo-50 text-indigo-800 rounded-md border border-indigo-200 inline-block font-mono shadow-2xs">
           {cat?.name || record.category_slug || "LUXE"}
         </span>
       ),
@@ -2343,218 +2353,258 @@ const AdminDashboardPage = ({
   ];
 
   return (
-    <div className="flex h-screen bg-neutral-50 text-neutral-900 overflow-hidden font-sans select-none">
-      {/* ================= LEFT BLACK SIDEBAR ================= */}
-      <aside className="w-72 bg-black text-white border-r border-neutral-800 flex flex-col justify-between shrink-0 shadow-2xl">
-        <div>
+    <div className="flex h-screen bg-gradient-to-br from-slate-50 via-[#f6f7ff] to-[#fffaf0] text-neutral-900 overflow-hidden font-sans select-none">
+      {/* ================= LEFT LUXURY JEWEL-TONE SIDEBAR ================= */}
+      <aside className="w-72 bg-gradient-to-b from-[#0b0f1c] via-[#11172a] to-[#090b14] text-white border-r border-indigo-950/70 flex flex-col justify-between shrink-0 shadow-2xl relative overflow-hidden">
+        {/* Subtle Ambient Glow Orbs */}
+        <div className="absolute -top-24 -right-24 w-56 h-56 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-24 w-56 h-56 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="relative z-10">
           {/* Admin Header Logo */}
-          <div className="p-6 sm:p-7 border-b border-neutral-800 flex items-center space-x-3.5">
-            <div className="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center font-black font-serif text-xl shadow-lg">
+          <div className="p-6 sm:p-7 border-b border-white/10 flex items-center space-x-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-500 text-neutral-950 flex items-center justify-center font-black font-serif text-xl shadow-lg shadow-amber-500/30 ring-2 ring-amber-300/40">
               L
             </div>
             <div>
-              <span className="font-serif font-black text-sm tracking-wider uppercase text-white block">
+              <span className="font-serif font-black text-sm tracking-wider uppercase bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent block">
                 LEGACY STORE
               </span>
-              <span className="text-[9px] font-mono font-bold text-neutral-400 tracking-widest uppercase flex items-center gap-1 mt-0.5">
-                <CrownOutlined style={{ fontSize: "10px" }} /> ADMIN CONTROL
+              <span className="text-[9px] font-mono font-bold text-amber-400/90 tracking-widest uppercase flex items-center gap-1 mt-0.5">
+                <CrownOutlined style={{ fontSize: "10px" }} /> ATELIER COMMAND
               </span>
             </div>
           </div>
 
           {/* Navigation Menu */}
-          <nav className="p-5 sm:p-6 space-y-2.5 overflow-y-auto max-h-[calc(100vh-170px)]">
+          <nav className="p-4 sm:p-5 space-y-2 overflow-y-auto max-h-[calc(100vh-180px)]">
             <button
               onClick={() => setActiveTab("overview")}
-              className={`w-full text-left px-5 py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center space-x-3.5 transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center space-x-3.5 transition-all duration-200 cursor-pointer ${
                 activeTab === "overview"
-                  ? "bg-white text-black shadow-lg"
-                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
+                  ? "bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-neutral-950 shadow-lg shadow-amber-500/25"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
               }`}
             >
-              <DashboardOutlined style={{ fontSize: "17px" }} />
+              <DashboardOutlined
+                style={{ fontSize: "17px" }}
+                className={activeTab === "overview" ? "text-neutral-950" : "text-amber-400"}
+              />
               <span>OVERVIEW</span>
             </button>
 
             <button
               onClick={() => setActiveTab("products")}
-              className={`w-full text-left px-5 py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "products"
-                  ? "bg-white text-black shadow-lg"
-                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
+                  ? "bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/30"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
               }`}
             >
               <div className="flex items-center space-x-3.5">
-                <ShopOutlined style={{ fontSize: "17px" }} />
+                <ShopOutlined
+                  style={{ fontSize: "17px" }}
+                  className={activeTab === "products" ? "text-white" : "text-indigo-400"}
+                />
                 <span>PRODUCTS</span>
               </div>
               <Badge
                 count={products.length}
                 style={{
                   backgroundColor:
-                    activeTab === "products" ? "#000000" : "#262626",
-                  color: "#ffffff",
+                    activeTab === "products" ? "#ffffff" : "rgba(99,102,241,0.25)",
+                  color: activeTab === "products" ? "#4f46e5" : "#c7d2fe",
                   fontWeight: "bold",
+                  boxShadow: "none",
                 }}
               />
             </button>
 
             <button
               onClick={() => setActiveTab("orders")}
-              className={`w-full text-left px-5 py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "orders"
-                  ? "bg-white text-black shadow-lg"
-                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
+                  ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/30"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
               }`}
             >
               <div className="flex items-center space-x-3.5">
-                <UnorderedListOutlined style={{ fontSize: "17px" }} />
+                <UnorderedListOutlined
+                  style={{ fontSize: "17px" }}
+                  className={activeTab === "orders" ? "text-white" : "text-emerald-400"}
+                />
                 <span>ORDERS</span>
               </div>
               <Badge
                 count={orders.length}
                 style={{
                   backgroundColor:
-                    activeTab === "orders" ? "#000000" : "#262626",
-                  color: "#ffffff",
+                    activeTab === "orders" ? "#ffffff" : "rgba(16,185,129,0.25)",
+                  color: activeTab === "orders" ? "#059669" : "#a7f3d0",
                   fontWeight: "bold",
+                  boxShadow: "none",
                 }}
               />
             </button>
 
             <button
               onClick={() => setActiveTab("categories")}
-              className={`w-full text-left px-5 py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "categories"
-                  ? "bg-white text-black shadow-lg"
-                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
+                  ? "bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/30"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
               }`}
             >
               <div className="flex items-center space-x-3.5">
-                <AppstoreOutlined style={{ fontSize: "17px" }} />
+                <AppstoreOutlined
+                  style={{ fontSize: "17px" }}
+                  className={activeTab === "categories" ? "text-white" : "text-sky-400"}
+                />
                 <span>CATEGORIES</span>
               </div>
               <Badge
                 count={categories.length}
                 style={{
                   backgroundColor:
-                    activeTab === "categories" ? "#000000" : "#262626",
-                  color: "#ffffff",
+                    activeTab === "categories" ? "#ffffff" : "rgba(14,165,233,0.25)",
+                  color: activeTab === "categories" ? "#0284c7" : "#bae6fd",
                   fontWeight: "bold",
+                  boxShadow: "none",
                 }}
               />
             </button>
 
             <button
               onClick={() => setActiveTab("users")}
-              className={`w-full text-left px-5 py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "users"
-                  ? "bg-white text-black shadow-lg"
-                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
+                  ? "bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-lg shadow-rose-500/30"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
               }`}
             >
               <div className="flex items-center space-x-3.5">
-                <UserOutlined style={{ fontSize: "17px" }} />
+                <UserOutlined
+                  style={{ fontSize: "17px" }}
+                  className={activeTab === "users" ? "text-white" : "text-rose-400"}
+                />
                 <span>USERS & CLIENTS</span>
               </div>
               <Badge
                 count={users.length}
                 style={{
                   backgroundColor:
-                    activeTab === "users" ? "#000000" : "#262626",
-                  color: "#ffffff",
+                    activeTab === "users" ? "#ffffff" : "rgba(244,63,94,0.25)",
+                  color: activeTab === "users" ? "#e11d48" : "#fecdd3",
                   fontWeight: "bold",
+                  boxShadow: "none",
                 }}
               />
             </button>
 
             <button
               onClick={() => setActiveTab("drivers")}
-              className={`w-full text-left px-5 py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "drivers"
-                  ? "bg-white text-black shadow-lg"
-                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
+                  ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/30"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
               }`}
             >
               <div className="flex items-center space-x-3.5">
-                <CarOutlined style={{ fontSize: "17px" }} />
+                <CarOutlined
+                  style={{ fontSize: "17px" }}
+                  className={activeTab === "drivers" ? "text-white" : "text-cyan-400"}
+                />
                 <span>DELIVERY DRIVERS</span>
               </div>
               <Badge
                 count={drivers.length}
                 style={{
                   backgroundColor:
-                    activeTab === "drivers" ? "#000000" : "#262626",
-                  color: "#ffffff",
+                    activeTab === "drivers" ? "#ffffff" : "rgba(6,182,212,0.25)",
+                  color: activeTab === "drivers" ? "#0891b2" : "#a5f3fc",
                   fontWeight: "bold",
+                  boxShadow: "none",
                 }}
               />
             </button>
 
             <button
               onClick={() => setActiveTab("promotions")}
-              className={`w-full text-left px-5 py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "promotions"
-                  ? "bg-white text-black shadow-lg"
-                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
+                  ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
               }`}
             >
               <div className="flex items-center space-x-3.5">
-                <TagOutlined style={{ fontSize: "17px" }} />
+                <TagOutlined
+                  style={{ fontSize: "17px" }}
+                  className={activeTab === "promotions" ? "text-white" : "text-orange-400"}
+                />
                 <span>PROMOTIONS</span>
               </div>
               <Badge
                 count={promotions.length}
                 style={{
                   backgroundColor:
-                    activeTab === "promotions" ? "#000000" : "#262626",
-                  color: "#ffffff",
+                    activeTab === "promotions" ? "#ffffff" : "rgba(249,115,22,0.25)",
+                  color: activeTab === "promotions" ? "#ea580c" : "#fed7aa",
                   fontWeight: "bold",
+                  boxShadow: "none",
                 }}
               />
             </button>
 
             <button
               onClick={() => setActiveTab("analytics")}
-              className={`w-full text-left px-5 py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center space-x-3.5 transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center space-x-3.5 transition-all duration-200 cursor-pointer ${
                 activeTab === "analytics"
-                  ? "bg-white text-black shadow-lg"
-                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
+                  ? "bg-gradient-to-r from-fuchsia-500 to-violet-600 text-white shadow-lg shadow-fuchsia-500/30"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
               }`}
             >
-              <BarChartOutlined style={{ fontSize: "17px" }} />
+              <BarChartOutlined
+                style={{ fontSize: "17px" }}
+                className={activeTab === "analytics" ? "text-white" : "text-fuchsia-400"}
+              />
               <span>ANALYTICS</span>
             </button>
 
             <button
               onClick={() => setActiveTab("settings")}
-              className={`w-full text-left px-5 py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center space-x-3.5 transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center space-x-3.5 transition-all duration-200 cursor-pointer ${
                 activeTab === "settings"
-                  ? "bg-white text-black shadow-lg"
-                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
+                  ? "bg-gradient-to-r from-slate-600 to-zinc-700 text-white shadow-lg shadow-slate-500/30"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
               }`}
             >
-              <SettingOutlined style={{ fontSize: "17px" }} />
+              <SettingOutlined
+                style={{ fontSize: "17px" }}
+                className={activeTab === "settings" ? "text-white" : "text-slate-400"}
+              />
               <span>SETTINGS</span>
             </button>
 
             <button
               onClick={() => setActiveTab("homepage")}
-              className={`w-full text-left px-5 py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "homepage"
-                  ? "bg-white text-black shadow-lg"
-                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
+                  ? "bg-gradient-to-r from-amber-400 via-rose-400 to-pink-500 text-neutral-950 shadow-lg shadow-rose-500/30"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
               }`}
             >
               <div className="flex items-center space-x-3.5">
-                <PictureOutlined style={{ fontSize: "17px" }} />
+                <PictureOutlined
+                  style={{ fontSize: "17px" }}
+                  className={activeTab === "homepage" ? "text-neutral-950" : "text-pink-400"}
+                />
                 <span>HOMEPAGE CONTENT</span>
               </div>
               <span
                 className={`text-[9px] font-black px-1.5 py-0.5 rounded tracking-widest ${
                   activeTab === "homepage"
-                    ? "bg-black text-amber-400"
-                    : "bg-amber-400/20 text-amber-400 border border-amber-400/30"
+                    ? "bg-neutral-950 text-amber-300"
+                    : "bg-pink-500/20 text-pink-300 border border-pink-400/30"
                 }`}
               >
                 LIVE
@@ -2564,11 +2614,11 @@ const AdminDashboardPage = ({
         </div>
 
         {/* Sidebar Footer Actions */}
-        <div className="p-5 sm:p-6 border-t border-neutral-800 space-y-2">
+        <div className="p-4 sm:p-5 border-t border-white/10 space-y-2 relative z-10 bg-black/20">
           {onNavigateStore && (
             <button
               onClick={onNavigateStore}
-              className="w-full bg-white hover:bg-neutral-200 text-black px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
+              className="w-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-400 text-neutral-950 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-amber-500/20"
               title="Return to Customer Storefront"
             >
               <ShopOutlined />
@@ -2578,7 +2628,7 @@ const AdminDashboardPage = ({
           {onLogout && (
             <button
               onClick={onLogout}
-              className="w-full bg-neutral-900 hover:bg-white hover:text-black text-white px-4 py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 border border-neutral-800 transition-all cursor-pointer shadow-md"
+              className="w-full bg-white/5 hover:bg-rose-500/90 hover:text-white text-slate-300 px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 border border-white/10 hover:border-rose-400 transition-all cursor-pointer shadow-md"
             >
               <LogoutOutlined />
               <span>SIGN OUT ADMIN</span>
@@ -2587,15 +2637,16 @@ const AdminDashboardPage = ({
         </div>
       </aside>
 
-      {/* ================= RIGHT MAIN CONTENT AREA (LIGHT LUXURY THEME) ================= */}
-      <div className="flex-1 flex flex-col min-w-0 bg-neutral-50 text-neutral-900 overflow-hidden">
+      {/* ================= RIGHT MAIN CONTENT AREA (VIBRANT LUXURY THEME) ================= */}
+      <div className="flex-1 flex flex-col min-w-0 bg-gradient-to-br from-slate-50 via-[#f7f7ff] to-[#fffaf2] text-neutral-900 overflow-hidden">
         {/* Top Header Bar */}
-        <header className="bg-white h-16 border-b border-neutral-200 px-6 flex items-center justify-between shrink-0 shadow-xs">
+        <header className="bg-white/90 backdrop-blur-md h-16 border-b border-indigo-100/80 border-t-[3px] border-t-amber-400 px-6 flex items-center justify-between shrink-0 shadow-xs">
           <div className="flex items-center space-x-3">
-            <span className="text-xs font-extrabold font-serif uppercase tracking-widest text-black flex items-center gap-2">
+            <span className="text-xs font-extrabold font-serif uppercase tracking-widest text-neutral-900 flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 shadow-xs" />
               <span>{activeTab.toUpperCase()} CONTROL PANEL</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-widest bg-emerald-50 text-emerald-800 border border-emerald-300">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-widest bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               API ONLINE
             </span>
@@ -2606,7 +2657,7 @@ const AdminDashboardPage = ({
               <button
                 type="button"
                 onClick={onNavigateStore}
-                className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-neutral-100 hover:bg-black hover:text-white text-neutral-800 text-xs font-bold transition-all border border-neutral-200 cursor-pointer shadow-2xs"
+                className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-700 text-xs font-bold transition-all border border-indigo-200/80 cursor-pointer shadow-2xs"
                 title="Return to Customer Storefront"
               >
                 <ShopOutlined />
@@ -2618,12 +2669,12 @@ const AdminDashboardPage = ({
             <button
               type="button"
               onClick={() => setNotifDrawerOpen(true)}
-              className="relative p-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 transition-all cursor-pointer border border-neutral-200 flex items-center justify-center group"
+              className="relative p-2.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 transition-all cursor-pointer border border-amber-200/80 flex items-center justify-center group"
               title="Open Notifications Center Drawer"
             >
-              <BellOutlined className="text-base group-hover:scale-110 transition-transform text-neutral-700" />
+              <BellOutlined className="text-base group-hover:scale-110 transition-transform text-amber-700" />
               {unreadNotifCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center border-2 border-white shadow-xs animate-pulse">
+                <span className="absolute -top-1 -right-1 bg-gradient-to-r from-rose-500 to-pink-600 text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center border-2 border-white shadow-xs animate-pulse">
                   {unreadNotifCount}
                 </span>
               )}
@@ -2632,39 +2683,95 @@ const AdminDashboardPage = ({
             {/* Render Slide-Over Drawer */}
             {notificationDrawerContent}
 
-            <div className="flex items-center space-x-2 bg-black text-white px-4 py-1.5 rounded-full border border-black text-xs font-extrabold shadow-sm">
+            <div className="flex items-center space-x-2 bg-gradient-to-r from-neutral-950 via-indigo-950 to-neutral-900 text-white px-4 py-1.5 rounded-full border border-amber-400/40 text-xs font-extrabold shadow-sm">
               <CrownOutlined className="text-amber-400" />
-              <span className="tracking-wider">SUPERADMIN</span>
+              <span className="tracking-wider bg-gradient-to-r from-amber-200 to-amber-400 bg-clip-text text-transparent">
+                SUPERADMIN
+              </span>
             </div>
           </div>
         </header>
 
         {/* Scrollable Dashboard Body */}
-        <main className="flex-1 overflow-y-auto p-6 lg:p-8 space-y-8 bg-neutral-50">
+        <main className="flex-1 overflow-y-auto p-6 lg:p-8 space-y-8">
           {/* TAB 1: EXECUTIVE OVERVIEW */}
           {activeTab === "overview" && (
             <div className="space-y-8">
-              {/* Executive KPI Metric Cards */}
+              {/* Executive Atelier Command Banner */}
+              <div className="bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-[#24132f] rounded-3xl p-6 sm:p-7 text-white relative overflow-hidden shadow-xl border border-indigo-500/20">
+                <div className="absolute -top-20 -right-20 w-72 h-72 bg-gradient-to-br from-amber-400/25 via-rose-500/20 to-transparent rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-16 w-72 h-72 bg-gradient-to-tr from-emerald-400/20 via-sky-500/20 to-transparent rounded-full blur-3xl pointer-events-none" />
+
+                <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-bold uppercase tracking-widest text-amber-300">
+                      <ThunderboltOutlined className="text-amber-400" />
+                      <span>EXECUTIVE ATELIER INTELLIGENCE</span>
+                    </div>
+                    <h1 className="text-2xl sm:text-3xl font-serif font-black uppercase tracking-tight text-white m-0">
+                      WELCOME BACK, SUPERADMIN
+                    </h1>
+                    <p className="text-xs sm:text-sm text-indigo-200/90 font-light max-w-xl m-0">
+                      Real-time store telemetry across{" "}
+                      <span className="text-emerald-300 font-bold">{products.length} curated pieces</span>,{" "}
+                      <span className="text-amber-300 font-bold">{orders.length} client orders</span>, and{" "}
+                      <span className="text-rose-300 font-bold">{users.length} VIP accounts</span>.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTab("products");
+                        handleOpenAddProduct();
+                      }}
+                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-neutral-950 text-xs font-mono font-black uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-amber-500/25 transition-all cursor-pointer active:scale-95"
+                    >
+                      <PlusOutlined />
+                      <span>New Product</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("orders")}
+                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-emerald-500/25 transition-all cursor-pointer active:scale-95"
+                    >
+                      <ShoppingOutlined />
+                      <span>Live Orders</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("analytics")}
+                      className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer active:scale-95"
+                    >
+                      <BarChartOutlined className="text-fuchsia-300" />
+                      <span>Analytics</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Executive KPI Metric Cards (Rich Jewel Tones) */}
               <Row gutter={[20, 20]}>
                 {/* Metric 1: Total Revenue */}
                 <Col xs={24} sm={12} lg={6}>
-                  <div className="bg-white border border-neutral-200/80 rounded-2xl p-6 shadow-xs hover:shadow-md transition-all duration-300 group">
+                  <div className="bg-gradient-to-br from-emerald-50/90 via-teal-50/40 to-white border border-emerald-200/90 hover:border-emerald-400 rounded-2xl p-6 shadow-xs hover:shadow-xl hover:shadow-emerald-500/10 hover:-translate-y-1 transition-all duration-300 group">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-mono">
+                      <span className="text-[10px] font-extrabold text-emerald-800 uppercase tracking-widest font-mono">
                         TOTAL REVENUE
                       </span>
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xl shadow-md shadow-emerald-500/20 group-hover:scale-110 transition-transform">
+                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xl shadow-md shadow-emerald-500/25 group-hover:scale-110 transition-transform">
                         <DollarOutlined />
                       </div>
                     </div>
-                    <div className="text-2xl font-black font-mono text-black mb-2">
+                    <div className="text-2xl font-black font-mono text-emerald-950 mb-2">
                       $
                       {totalRevenue.toLocaleString(undefined, {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
                       })}
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-full font-mono">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2.5 py-1 bg-emerald-100/90 text-emerald-800 border border-emerald-200 rounded-full font-mono">
                       <RiseOutlined />
                       <span>+18.4% VS LAST MONTH</span>
                     </div>
@@ -2673,22 +2780,22 @@ const AdminDashboardPage = ({
 
                 {/* Metric 2: Total Orders */}
                 <Col xs={24} sm={12} lg={6}>
-                  <div className="bg-white border border-neutral-200/80 rounded-2xl p-6 shadow-xs hover:shadow-md transition-all duration-300 group">
+                  <div className="bg-gradient-to-br from-indigo-50/90 via-purple-50/40 to-white border border-indigo-200/90 hover:border-indigo-400 rounded-2xl p-6 shadow-xs hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-1 transition-all duration-300 group">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-mono">
+                      <span className="text-[10px] font-extrabold text-indigo-800 uppercase tracking-widest font-mono">
                         TOTAL ORDERS
                       </span>
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-xl shadow-md shadow-indigo-500/20 group-hover:scale-110 transition-transform">
+                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-xl shadow-md shadow-indigo-500/25 group-hover:scale-110 transition-transform">
                         <ShoppingOutlined />
                       </div>
                     </div>
-                    <div className="text-2xl font-black font-mono text-black mb-2">
+                    <div className="text-2xl font-black font-mono text-indigo-950 mb-2">
                       {orders.length}{" "}
-                      <span className="text-xs text-neutral-500 font-normal">
+                      <span className="text-xs text-indigo-600 font-semibold">
                         Orders
                       </span>
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2.5 py-1 bg-amber-100 text-amber-800 rounded-full font-mono">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2.5 py-1 bg-amber-100/90 text-amber-800 border border-amber-200 rounded-full font-mono">
                       <ClockCircleOutlined />
                       <span>
                         {orders.filter((o) => o.status === "pending").length}{" "}
@@ -2700,22 +2807,22 @@ const AdminDashboardPage = ({
 
                 {/* Metric 3: Active Products */}
                 <Col xs={24} sm={12} lg={6}>
-                  <div className="bg-white border border-neutral-200/80 rounded-2xl p-6 shadow-xs hover:shadow-md transition-all duration-300 group">
+                  <div className="bg-gradient-to-br from-sky-50/90 via-cyan-50/40 to-white border border-sky-200/90 hover:border-sky-400 rounded-2xl p-6 shadow-xs hover:shadow-xl hover:shadow-sky-500/10 hover:-translate-y-1 transition-all duration-300 group">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-mono">
+                      <span className="text-[10px] font-extrabold text-sky-800 uppercase tracking-widest font-mono">
                         ACTIVE PRODUCTS
                       </span>
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-600 text-white flex items-center justify-center text-xl shadow-md shadow-blue-500/20 group-hover:scale-110 transition-transform">
+                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center text-xl shadow-md shadow-sky-500/25 group-hover:scale-110 transition-transform">
                         <AppstoreOutlined />
                       </div>
                     </div>
-                    <div className="text-2xl font-black font-mono text-black mb-2">
+                    <div className="text-2xl font-black font-mono text-sky-950 mb-2">
                       {products.length}{" "}
-                      <span className="text-xs text-neutral-500 font-normal">
+                      <span className="text-xs text-sky-600 font-semibold">
                         Items
                       </span>
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2.5 py-1 bg-blue-100 text-blue-800 rounded-full font-mono">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2.5 py-1 bg-sky-100/90 text-sky-800 border border-sky-200 rounded-full font-mono">
                       <span>{categories.length} CATEGORIES</span>
                     </div>
                   </div>
@@ -2723,22 +2830,22 @@ const AdminDashboardPage = ({
 
                 {/* Metric 4: Fulfilled Rate */}
                 <Col xs={24} sm={12} lg={6}>
-                  <div className="bg-white border border-neutral-200/80 rounded-2xl p-6 shadow-xs hover:shadow-md transition-all duration-300 group">
+                  <div className="bg-gradient-to-br from-rose-50/90 via-amber-50/40 to-white border border-rose-200/90 hover:border-rose-400 rounded-2xl p-6 shadow-xs hover:shadow-xl hover:shadow-rose-500/10 hover:-translate-y-1 transition-all duration-300 group">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-mono">
+                      <span className="text-[10px] font-extrabold text-rose-800 uppercase tracking-widest font-mono">
                         FULFILLMENT RATE
                       </span>
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-600 text-white flex items-center justify-center text-xl shadow-md shadow-rose-500/20 group-hover:scale-110 transition-transform">
+                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 text-white flex items-center justify-center text-xl shadow-md shadow-rose-500/25 group-hover:scale-110 transition-transform">
                         <CheckCircleOutlined />
                       </div>
                     </div>
-                    <div className="text-2xl font-black font-mono text-black mb-2">
+                    <div className="text-2xl font-black font-mono text-rose-950 mb-2">
                       {orders.length
                         ? Math.round((completedOrders / orders.length) * 100)
                         : 100}
                       %
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2.5 py-1 bg-rose-100 text-rose-800 rounded-full font-mono">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2.5 py-1 bg-rose-100/90 text-rose-800 border border-rose-200 rounded-full font-mono">
                       <span>{completedOrders} DELIVERED</span>
                     </div>
                   </div>
@@ -2749,53 +2856,62 @@ const AdminDashboardPage = ({
               <Row gutter={[20, 20]}>
                 {/* Visual Chart 1: Monthly Sales Revenue Trend */}
                 <Col xs={24} lg={16}>
-                  <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
-                    <div className="flex items-center justify-between border-b border-neutral-200 pb-4">
+                  <div className="bg-white/95 p-6 rounded-2xl border border-indigo-100 shadow-xs space-y-4">
+                    <div className="flex items-center justify-between border-b border-indigo-50 pb-4">
                       <div>
                         <div className="flex items-center gap-2">
-                          <BarChartOutlined className="text-emerald-600" />
-                          <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-black">
+                          <BarChartOutlined className="text-indigo-600 text-base" />
+                          <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
                             REVENUE & SALES TREND CHART
                           </h3>
                         </div>
-                        <p className="text-xs text-neutral-500 font-light">
+                        <p className="text-xs text-neutral-500 font-light mt-0.5 mb-0">
                           6-Month performance overview & transaction volumes.
                         </p>
                       </div>
                       <Tag
                         color="emerald"
-                        className="font-extrabold text-[10px] uppercase font-mono px-3 py-1"
+                        className="font-extrabold text-[10px] uppercase font-mono px-3 py-1 rounded-full border-emerald-300"
                       >
-                        📈 +34% HIGH GROWTH
+                        <RiseOutlined className="mr-1" /> +34% HIGH GROWTH
                       </Tag>
                     </div>
 
-                    {/* SVG / Bar Visual Analytics Graph */}
+                    {/* SVG / Bar Visual Analytics Graph with Multi-Color Jewel Bars */}
                     <div className="pt-4">
                       <div className="h-48 flex items-end justify-between gap-3 px-4 pt-6 border-b border-neutral-200 pb-2">
                         {monthlySales.map((item, idx) => {
                           const heightPct = Math.round(
                             (item.revenue / maxRevenue) * 100,
                           );
+                          const barGradients = [
+                            "from-indigo-600 to-violet-400 group-hover:from-indigo-500 group-hover:to-violet-300 shadow-indigo-500/20",
+                            "from-sky-600 to-cyan-400 group-hover:from-sky-500 group-hover:to-cyan-300 shadow-sky-500/20",
+                            "from-teal-600 to-emerald-400 group-hover:from-teal-500 group-hover:to-emerald-300 shadow-teal-500/20",
+                            "from-emerald-600 to-lime-400 group-hover:from-emerald-500 group-hover:to-lime-300 shadow-emerald-500/20",
+                            "from-amber-500 to-yellow-400 group-hover:from-amber-400 group-hover:to-yellow-300 shadow-amber-500/20",
+                            "from-rose-500 to-pink-400 group-hover:from-rose-400 group-hover:to-pink-300 shadow-rose-500/20",
+                          ];
+                          const barColorClass = barGradients[idx % barGradients.length];
                           return (
                             <div
                               key={idx}
                               className="flex-1 flex flex-col items-center gap-2 group cursor-pointer relative"
                             >
                               {/* Hover Tooltip */}
-                              <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-9 bg-black text-white text-[10px] font-mono font-bold px-2 py-1 rounded shadow-lg whitespace-nowrap z-20 pointer-events-none">
+                              <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-9 bg-neutral-950 text-amber-300 text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg shadow-lg whitespace-nowrap z-20 pointer-events-none border border-amber-400/30">
                                 ${item.revenue.toLocaleString()} • {item.orders}{" "}
                                 Orders
                               </div>
                               {/* Bar */}
-                              <div className="w-full bg-neutral-100 rounded-t-lg overflow-hidden h-36 flex items-end">
+                              <div className="w-full bg-slate-100/80 rounded-t-xl overflow-hidden h-36 flex items-end p-0.5">
                                 <div
                                   style={{ height: `${heightPct}%` }}
-                                  className="w-full bg-gradient-to-t from-emerald-600 to-teal-400 group-hover:from-emerald-500 group-hover:to-teal-300 transition-all duration-500 rounded-t-lg shadow-sm"
+                                  className={`w-full bg-gradient-to-t ${barColorClass} transition-all duration-500 rounded-t-lg shadow-md`}
                                 ></div>
                               </div>
                               {/* Month Label */}
-                              <span className="text-[10px] font-extrabold text-neutral-600 uppercase font-mono">
+                              <span className="text-[10px] font-extrabold text-neutral-700 uppercase font-mono">
                                 {item.month}
                               </span>
                             </div>
@@ -2805,16 +2921,16 @@ const AdminDashboardPage = ({
 
                       <div className="flex items-center justify-between text-[11px] font-mono text-neutral-500 pt-3">
                         <div className="flex items-center gap-4">
-                          <span className="flex items-center gap-1.5 font-bold">
-                            <span className="w-3 h-3 rounded bg-emerald-500 inline-block"></span>{" "}
-                            Revenue ($)
+                          <span className="flex items-center gap-1.5 font-bold text-indigo-700">
+                            <span className="w-3 h-3 rounded bg-gradient-to-r from-indigo-500 to-rose-500 inline-block"></span>{" "}
+                            Monthly Revenue ($)
                           </span>
-                          <span className="flex items-center gap-1.5 font-bold">
-                            <span className="w-3 h-3 rounded bg-neutral-900 inline-block"></span>{" "}
-                            Order Count
+                          <span className="flex items-center gap-1.5 font-bold text-emerald-700">
+                            <span className="w-3 h-3 rounded bg-emerald-500 inline-block"></span>{" "}
+                            Order Volume
                           </span>
                         </div>
-                        <span className="font-bold text-black">
+                        <span className="font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
                           Peak Month: June ($48.9k)
                         </span>
                       </div>
@@ -2824,73 +2940,79 @@ const AdminDashboardPage = ({
 
                 {/* Visual Chart 2: Category Breakdown & Progress */}
                 <Col xs={24} lg={8}>
-                  <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4 h-full flex flex-col justify-between">
+                  <div className="bg-white/95 p-6 rounded-2xl border border-indigo-100 shadow-xs space-y-4 h-full flex flex-col justify-between">
                     <div>
-                      <div className="flex items-center gap-2 border-b border-neutral-200 pb-3 mb-4">
-                        <PieChartOutlined className="text-indigo-600" />
-                        <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-black">
+                      <div className="flex items-center gap-2 border-b border-indigo-50 pb-3 mb-4">
+                        <PieChartOutlined className="text-purple-600 text-base" />
+                        <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
                           CATEGORY SALES
                         </h3>
                       </div>
 
                       <div className="space-y-4">
-                        <div>
+                        <div className="p-2.5 rounded-xl bg-indigo-50/50 border border-indigo-100">
                           <div className="flex justify-between text-xs font-bold font-mono mb-1">
-                            <span>Suits & Outerwear</span>
+                            <span className="text-indigo-950">Suits & Outerwear</span>
                             <span className="text-indigo-600">
                               45% ($22,014)
                             </span>
                           </div>
                           <Progress
                             percent={45}
-                            strokeColor="#4f46e5"
+                            strokeColor={{ from: "#4f46e5", to: "#818cf8" }}
                             showInfo={false}
+                            size="small"
                           />
                         </div>
 
-                        <div>
+                        <div className="p-2.5 rounded-xl bg-purple-50/50 border border-purple-100">
                           <div className="flex justify-between text-xs font-bold font-mono mb-1">
-                            <span>Silk Shirts & Apparel</span>
+                            <span className="text-purple-950">Silk Shirts & Apparel</span>
                             <span className="text-purple-600">
                               28% ($13,697)
                             </span>
                           </div>
                           <Progress
                             percent={28}
-                            strokeColor="#9333ea"
+                            strokeColor={{ from: "#9333ea", to: "#c084fc" }}
                             showInfo={false}
+                            size="small"
                           />
                         </div>
 
-                        <div>
+                        <div className="p-2.5 rounded-xl bg-amber-50/50 border border-amber-100">
                           <div className="flex justify-between text-xs font-bold font-mono mb-1">
-                            <span>Footwear & Leather</span>
+                            <span className="text-amber-950">Footwear & Leather</span>
                             <span className="text-amber-600">17% ($8,316)</span>
                           </div>
                           <Progress
                             percent={17}
-                            strokeColor="#d97706"
+                            strokeColor={{ from: "#d97706", to: "#fbbf24" }}
                             showInfo={false}
+                            size="small"
                           />
                         </div>
 
-                        <div>
+                        <div className="p-2.5 rounded-xl bg-teal-50/50 border border-teal-100">
                           <div className="flex justify-between text-xs font-bold font-mono mb-1">
-                            <span>Accessories & Watches</span>
+                            <span className="text-teal-950">Accessories & Watches</span>
                             <span className="text-teal-600">10% ($4,893)</span>
                           </div>
                           <Progress
                             percent={10}
-                            strokeColor="#0d9488"
+                            strokeColor={{ from: "#0d9488", to: "#2dd4bf" }}
                             showInfo={false}
+                            size="small"
                           />
                         </div>
                       </div>
                     </div>
 
-                    <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-200 text-[11px] font-mono font-bold text-neutral-700 flex justify-between items-center mt-4">
-                      <span>🔥 Top Category:</span>
-                      <span className="bg-black text-white px-2 py-0.5 rounded text-[10px]">
+                    <div className="bg-gradient-to-r from-amber-50 to-orange-50 p-3 rounded-xl border border-amber-200 text-[11px] font-mono font-bold text-amber-900 flex justify-between items-center mt-4">
+                      <span className="flex items-center gap-1.5">
+                        <CrownOutlined className="text-amber-600" /> Top Category:
+                      </span>
+                      <span className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-2.5 py-0.5 rounded-full text-[10px] shadow-xs">
                         Suits & Outerwear
                       </span>
                     </div>
@@ -2899,20 +3021,21 @@ const AdminDashboardPage = ({
               </Row>
 
               {/* Recent Orders Preview */}
-              <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
-                <div className="flex items-center justify-between border-b border-neutral-200 pb-4">
+              <div className="bg-white/95 p-6 rounded-2xl border border-indigo-100 shadow-xs space-y-4">
+                <div className="flex items-center justify-between border-b border-indigo-50 pb-4">
                   <div>
-                    <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-black">
-                      RECENT CUSTOMER PURCHASES
+                    <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0 flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span>RECENT CUSTOMER PURCHASES</span>
                     </h3>
-                    <p className="text-xs text-neutral-500 font-light">
+                    <p className="text-xs text-neutral-500 font-light mt-0.5 mb-0">
                       Live transactional stream from luxury store front.
                     </p>
                   </div>
                   <Button
                     onClick={() => setActiveTab("orders")}
                     size="small"
-                    className="bg-black text-white hover:bg-neutral-800 text-xs font-black border-none rounded-lg px-4"
+                    className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:opacity-90 text-xs font-black border-none rounded-lg px-4 shadow-sm"
                   >
                     View All Orders &rarr;
                   </Button>
@@ -2923,7 +3046,7 @@ const AdminDashboardPage = ({
                   columns={orderColumns}
                   rowKey="id"
                   pagination={false}
-                  className="rounded-xl overflow-hidden border border-neutral-200"
+                  className="rounded-xl overflow-hidden border border-indigo-100/80"
                 />
               </div>
             </div>
@@ -4589,23 +4712,36 @@ const AdminDashboardPage = ({
             />
           </Form.Item>
 
-          {!editingUser && (
-            <Form.Item
-              label={
-                <span className="text-xs font-bold uppercase text-neutral-700">
-                  Password
-                </span>
+          <Form.Item
+            label={
+              <span className="text-xs font-bold uppercase text-neutral-700">
+                {editingUser
+                  ? "New Password (Optional - leave blank to keep current)"
+                  : "Password"}
+              </span>
+            }
+            name="password"
+            rules={[
+              {
+                required: !editingUser,
+                message: "Please enter password",
+              },
+              {
+                min: 6,
+                message: "Password must be at least 6 characters",
+              },
+            ]}
+          >
+            <Input.Password
+              prefix={<LockOutlined className="text-neutral-400" />}
+              placeholder={
+                editingUser
+                  ? "Leave blank to keep existing password"
+                  : "••••••••"
               }
-              name="password"
-              rules={[{ required: true, message: "Please enter password" }]}
-            >
-              <Input.Password
-                prefix={<LockOutlined className="text-neutral-400" />}
-                placeholder="••••••••"
-                className="text-xs py-2 rounded-md"
-              />
-            </Form.Item>
-          )}
+              className="text-xs py-2 rounded-md"
+            />
+          </Form.Item>
 
           <div className="flex justify-end space-x-3 pt-4 border-t border-neutral-200">
             <Button onClick={() => setUserModalOpen(false)}>Cancel</Button>
