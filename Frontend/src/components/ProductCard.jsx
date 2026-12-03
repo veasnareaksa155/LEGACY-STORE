@@ -130,10 +130,14 @@ const ProductCard = ({
             onClick={handleWishlistClick}
             aria-label={isWishlisted ? "Remove from Wishlist" : "Save to Wishlist"}
             title={isWishlisted ? "Remove from Wishlist" : "Save to Wishlist"}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/95 backdrop-blur-md flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all text-neutral-900 border border-neutral-200/80 cursor-pointer"
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full backdrop-blur-md flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all border cursor-pointer ${
+              isWishlisted
+                ? "bg-rose-50/95 border-rose-300"
+                : "bg-white/95 border-neutral-200/80"
+            }`}
           >
             {isWishlisted ? (
-              <HeartFilled className="text-rose-500 text-sm" />
+              <HeartFilled style={{ color: "#e11d48" }} className="text-sm" />
             ) : (
               <HeartOutlined className="text-neutral-700 hover:text-rose-500 text-sm transition-colors" />
             )}

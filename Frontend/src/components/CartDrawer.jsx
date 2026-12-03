@@ -28,6 +28,7 @@ const CartDrawer = ({
   onRemoveItem,
   onBulkRemoveItems,
   onProceedToCheckout,
+  onExploreShop,
 }) => {
   const [promoCode, setPromoCode] = useState("");
   const [discountAmount, setDiscountAmount] = useState(0);
@@ -286,7 +287,10 @@ const CartDrawer = ({
               />
               <Button
                 type="primary"
-                onClick={onClose}
+                onClick={() => {
+                  onClose();
+                  if (onExploreShop) onExploreShop();
+                }}
                 className="mt-4 bg-black text-white hover:!bg-neutral-800 hover:!text-white font-bold text-xs uppercase tracking-widest h-10 px-6 rounded-lg border-none shadow-sm transition-all duration-200 cursor-pointer"
               >
                 DISCOVER COLLECTION

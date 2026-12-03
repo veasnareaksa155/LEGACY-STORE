@@ -5,6 +5,7 @@ import {
   SlidersOutlined,
   ShoppingOutlined,
   CheckCircleOutlined,
+  ReloadOutlined,
 } from "@ant-design/icons";
 import CategoryBar from "../components/CategoryBar";
 import ProductCard from "../components/ProductCard";

@@ -1048,5 +1048,51 @@ html body .ant-modal-close:hover .anticon {
   }
 }
 
+/* Global Refined Notification Toast Styling */
+.ant-notification-notice {
+  border-radius: 14px !important;
+  padding: 14px 40px 14px 18px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(229, 231, 235, 0.9) !important;
+  box-shadow: 0 14px 35px -8px rgba(0, 0, 0, 0.14), 0 4px 10px -2px rgba(0, 0, 0, 0.05) !important;
+  border-left-width: 4px !important;
+}
+
+.ant-notification-notice-success {
+  border-left-color: #10b981 !important;
+  background: linear-gradient(135deg, rgba(236, 253, 245, 0.92) 0%, rgba(255, 255, 255, 0.98) 45%) !important;
+}
+
+.ant-notification-notice-error {
+  border-left-color: #ef4444 !important;
+  background: linear-gradient(135deg, rgba(254, 242, 242, 0.92) 0%, rgba(255, 255, 255, 0.98) 45%) !important;
+}
+
+.ant-notification-notice-warning {
+  border-left-color: #f59e0b !important;
+  background: linear-gradient(135deg, rgba(255, 251, 235, 0.92) 0%, rgba(255, 255, 255, 0.98) 45%) !important;
+}
+
+.ant-notification-notice-info {
+  border-left-color: #6366f1 !important;
+  background: linear-gradient(135deg, rgba(238, 242, 255, 0.92) 0%, rgba(255, 255, 255, 0.98) 45%) !important;
+}
+
+.ant-notification-notice-message {
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  color: #111827 !important;
+  margin-bottom: 2px !important;
+}
+
+.ant-notification-notice-description {
+  font-size: 12px !important;
+  color: #4b5563 !important;
+  line-height: 1.45 !important;
+}
+
 
 

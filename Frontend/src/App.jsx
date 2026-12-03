@@ -1078,6 +1078,12 @@ function App() {
           onUpdateQuantity={handleUpdateQuantity}
           onRemoveItem={handleRemoveCartItem}
           onBulkRemoveItems={handleBulkRemoveCartItems}
+          onExploreShop={() => {
+            setCartOpen(false);
+            setActivePage("shop");
+            setActiveCategory("all");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
           onProceedToCheckout={(promoObj) => {
             setCartOpen(false);
             setAppliedPromo(promoObj);
@@ -1104,6 +1110,12 @@ function App() {
           onRemoveFromWishlist={handleRemoveFromWishlist}
           onBulkRemoveWishlist={handleBulkRemoveWishlist}
           onAddToCart={handleAddToCart}
+          onExploreShop={() => {
+            setWishlistOpen(false);
+            setActivePage("shop");
+            setActiveCategory("all");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
         />
 
         {/* Checkout Modal */}

@@ -270,22 +270,23 @@ const Navbar = ({
                 ref={searchContainerRef}
                 className="relative flex items-center shrink-0"
               >
-                {/* Floating Search Bar (Reduced width so it never touches the LEGACY logo) */}
+                {/* Floating Search Bar */}
                 <div
-                  className={`absolute right-11 top-1/2 -translate-y-1/2 z-30 transition-all duration-300 ease-out flex items-center ${
+                  className={`absolute right-12 top-1/2 -translate-y-1/2 z-30 transition-all duration-300 ease-out flex items-center ${
                     searchOpen
-                      ? "w-36 sm:w-40 md:w-44 opacity-100 scale-100 pointer-events-auto"
+                      ? "w-44 sm:w-52 md:w-60 opacity-100 scale-100 pointer-events-auto"
                       : "w-0 opacity-0 scale-95 pointer-events-none overflow-hidden"
                   }`}
                 >
                   <Input
                     ref={searchInputRef}
-                    placeholder="Search luxury..."
+                    placeholder="Search products..."
                     prefix={
                       <SearchOutlined className="text-neutral-400 mr-1 text-xs" />
                     }
                     suffix={
                       <button
+                        type="button"
                         onClick={handleClearNavbarSearch}
                         className="text-neutral-400 hover:text-black transition-colors flex items-center justify-center p-0.5 cursor-pointer"
                         title="Close search"
@@ -299,8 +300,9 @@ const Navbar = ({
                     onChange={handleSearchInputChange}
                     onPressEnter={() => {
                       if (activePage !== "shop") onNavigatePage("shop");
+                      setSearchOpen(false);
                     }}
-                    className="w-full text-xs !rounded-full border-neutral-300 py-1.5 pl-3 pr-2 shadow-md bg-white hover:border-black focus:border-black transition-all h-9"
+                    className="w-full text-xs !rounded-full border border-neutral-300 py-1.5 pl-3.5 pr-2.5 shadow-lg bg-white hover:border-black focus-within:border-black focus-within:!shadow-lg !outline-none transition-all h-9"
                     autoFocus={searchOpen}
                   />
                 </div>
@@ -706,20 +708,6 @@ const Navbar = ({
                   </span>
                 </button>
               </div>
-
-              <button
-                onClick={() => handlePageClick("lookbook")}
-                className={`w-full text-left text-xs sm:text-sm font-extrabold tracking-wide py-3 px-3.5 rounded-xl flex items-center cursor-pointer transition-all ${
-                  activePage === "lookbook"
-                    ? "bg-black text-white shadow-md border border-neutral-800"
-                    : "bg-neutral-50 hover:bg-neutral-100 text-neutral-800"
-                }`}
-              >
-                <CameraOutlined
-                  className={`text-base mr-3 ${activePage === "lookbook" ? "text-amber-400" : "text-emerald-600"}`}
-                />
-                <span>Lookbook & Models</span>
-              </button>
 
               <button
                 onClick={() => handlePageClick("about")}
