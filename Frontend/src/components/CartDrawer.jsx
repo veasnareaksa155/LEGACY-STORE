@@ -18,6 +18,7 @@ import {
   StarFilled,
 } from "@ant-design/icons";
 import { getDeliverySettings } from "../services/deliverySettings";
+import { fetchPromotions, validatePromoCode } from "../services/api";
 
 const CartDrawer = ({
   open,
@@ -94,61 +95,96 @@ const CartDrawer = ({
     Math.round((subtotal / freeShippingThreshold) * 100),
   );
 
-  const handleApplyPromo = () => {
-    const code = promoCode.trim().toUpperCase();
-    if (!code) return;
+  const [availablePromos, setAvailablePromos] = useState([]);
 
-    if (code === "LUXE10") {
-      const disc = subtotal * 0.1;
-      setDiscountAmount(disc);
-      const promoObj = { code, discountPercent: 10, discountAmount: disc };
-      setAppliedPromoObj(promoObj);
-      notification.success({
-        message: "Promo Code Applied!",
-        description: `Code "LUXE10" applied successfully! Saved $${disc.toFixed(2)} (10% OFF).`,
-        placement: "bottomRight",
-      });
-    } else if (code === "WELCOME20") {
-      const disc = subtotal * 0.2;
-      setDiscountAmount(disc);
-      const promoObj = { code, discountPercent: 20, discountAmount: disc };
-      setAppliedPromoObj(promoObj);
-      notification.success({
-        message: "Promo Code Applied!",
-        description: `Code "WELCOME20" applied successfully! Saved $${disc.toFixed(2)} (20% OFF).`,
-        placement: "bottomRight",
-      });
-    } else if (code === "VIP15") {
-      const disc = subtotal * 0.15;
-      setDiscountAmount(disc);
-      const promoObj = { code, discountPercent: 15, discountAmount: disc };
-      setAppliedPromoObj(promoObj);
-      notification.success({
-        message: "Promo Code Applied!",
-        description: `Code "VIP15" applied successfully! Saved $${disc.toFixed(2)} (15% OFF).`,
-        placement: "bottomRight",
-      });
-    } else if (code === "FREESHIP") {
-      setDiscountAmount(0);
-      const promoObj = {
-        code,
-        discountPercent: 0,
-        discountAmount: 0,
-        isFreeShip: true,
-      };
-      setAppliedPromoObj(promoObj);
-      notification.success({
-        message: "Promo Code Applied!",
-        description: `Code "FREESHIP" applied! Free Delivery unlocked.`,
-        placement: "bottomRight",
-      });
+  useEffect(() => {
+    if (open) {
+      fetchPromotions()
+        .then((list) => {
+          if (Array.isArray(list)) {
+            setAvailablePromos(list.filter((p) => p.is_active !== false));
+          }
+        })
+        .catch(() => {});
+    }
+  }, [open]);
+
+  const applyPromoObject = (code, discountPercent, isFreeShip) => {
+    const disc = isFreeShip ? 0 : subtotal * (discountPercent / 100);
+    setDiscountAmount(disc);
+    const promoObj = {
+      code,
+      discountPercent: isFreeShip ? 0 : discountPercent,
+      discountAmount: disc,
+      isFreeShip: Boolean(isFreeShip),
+    };
+    setAppliedPromoObj(promoObj);
+    notification.success({
+      message: "Promo Code Applied!",
+      description: isFreeShip
+        ? `Code "${code}" applied! Free Delivery unlocked.`
+        : `Code "${code}" applied successfully! Saved $${disc.toFixed(2)} (${discountPercent}% OFF).`,
+      placement: "bottomRight",
+    });
+  };
+
+  const handleApplyPromo = async (overrideCode = null) => {
+    const code = (typeof overrideCode === "string" ? overrideCode : promoCode)
+      .trim()
+      .toUpperCase();
+    if (!code) return;
+    if (typeof overrideCode === "string") setPromoCode(code);
+
+    try {
+      const res = await validatePromoCode(code);
+      if (res?.success && res?.data) {
+        applyPromoObject(
+          res.data.code,
+          Number(res.data.discount_percent || 0),
+          Boolean(res.data.is_free_ship),
+        );
+        return;
+      }
+    } catch (err) {
+      // Fallback to loaded active promotions, localStorage cache, or built-in defaults
+      let localList = availablePromos;
+      if (!localList || localList.length === 0) {
+        try {
+          const cached = localStorage.getItem("lx_promotions");
+          if (cached) localList = JSON.parse(cached);
+        } catch (e) {}
+      }
+      const matched = (localList || []).find(
+        (p) =>
+          String(p.code || "").toUpperCase() === code &&
+          p.is_active !== false &&
+          p.status !== "inactive",
+      );
+      if (matched) {
+        applyPromoObject(
+          matched.code,
+          Number(matched.discount_percent ?? matched.discount ?? 0),
+          Boolean(matched.is_free_ship || matched.type === "freeship"),
+        );
+        return;
+      }
+    }
+
+    const defaults = {
+      LUXE10: { discount: 10, freeShip: false },
+      WELCOME20: { discount: 20, freeShip: false },
+      VIP15: { discount: 15, freeShip: false },
+      FREESHIP: { discount: 0, freeShip: true },
+    };
+
+    if (defaults[code]) {
+      applyPromoObject(code, defaults[code].discount, defaults[code].freeShip);
     } else {
       setDiscountAmount(0);
       setAppliedPromoObj(null);
       notification.error({
         message: "Invalid Promo Code",
-        description:
-          "Code not recognized. Valid promo codes: LUXE10, WELCOME20, VIP15, FREESHIP.",
+        description: "This promotion code is invalid or expired.",
         placement: "bottomRight",
       });
     }
@@ -394,12 +430,35 @@ const CartDrawer = ({
               />
               <button
                 type="button"
-                onClick={handleApplyPromo}
+                onClick={() => handleApplyPromo()}
                 className="bg-black hover:bg-neutral-800 text-white text-xs font-extrabold tracking-wider uppercase h-9 px-5 rounded-lg border-none flex items-center justify-center shrink-0 cursor-pointer transition-colors shadow-2xs my-0 leading-none"
               >
                 APPLY
               </button>
             </div>
+
+            {/* Available Active Promo Codes */}
+            {availablePromos.length > 0 && !appliedPromoObj && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <span className="text-[10px] font-mono font-bold text-neutral-500 uppercase">
+                  Available:
+                </span>
+                {availablePromos.slice(0, 4).map((p) => (
+                  <button
+                    key={p.id || p.code}
+                    type="button"
+                    onClick={() => handleApplyPromo(p.code)}
+                    className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 cursor-pointer transition-colors"
+                    title={p.title || "Click to apply"}
+                  >
+                    {p.code}{" "}
+                    {p.is_free_ship
+                      ? "(FREE SHIP)"
+                      : `(${p.discount_percent ?? p.discount}% OFF)`}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Applied Promo Banner */}
             {appliedPromoObj && (

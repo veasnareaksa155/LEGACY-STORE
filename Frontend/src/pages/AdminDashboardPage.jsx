@@ -62,6 +62,7 @@ import {
   ReloadOutlined,
   CloudUploadOutlined,
   StarFilled,
+  CameraOutlined,
 } from "@ant-design/icons";
 import {
   getSiteContent,
@@ -84,6 +85,9 @@ import {
   createUser,
   updateUser,
   deleteUser,
+  fetchPromotions,
+  createPromotion,
+  deletePromotion,
 } from "../services/api";
 import {
   uploadToCloudinary,
@@ -877,19 +881,19 @@ const AdminDashboardPage = ({
   const triggerTestNotification = () => {
     const alerts = [
       {
-        title: `⚡ Live Order #${Math.floor(1000 + Math.random() * 9000)} Received`,
+        title: `New Order #${Math.floor(1000 + Math.random() * 9000)} Received`,
         description: `VIP Customer checkout completed ($${(Math.random() * 900 + 150).toFixed(2)})`,
         type: "order",
         actionTab: "orders",
       },
       {
-        title: "🚚 Driver Status Update",
+        title: "Driver Status Update",
         description: "Delivery Driver completed package dropoff",
         type: "driver",
         actionTab: "drivers",
       },
       {
-        title: "⚠️ Inventory Threshold Alert",
+        title: "Low Stock Alert",
         description: "High demand product inventory down to last 3 units",
         type: "inventory",
         actionTab: "products",
@@ -1659,16 +1663,39 @@ const AdminDashboardPage = ({
     loadAdminData();
   };
 
-  // Promo Code Handlers
-  const handlePromoSubmit = (values) => {
-    const newPromo = {
+  // Promo Code Handlers (Synced with Backend & Supabase)
+  useEffect(() => {
+    fetchPromotions()
+      .then((list) => {
+        if (Array.isArray(list) && list.length > 0) {
+          setPromotions(
+            list.map((p) => ({
+              ...p,
+              discount: p.discount_percent ?? p.discount ?? 0,
+              status: p.is_active === false ? "inactive" : "active",
+            })),
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handlePromoSubmit = async (values) => {
+    const code = values.code.trim().toUpperCase();
+    const isFreeShip = values.type === "freeship" || Number(values.discount || 0) === 0;
+    const discountPercent = isFreeShip ? 0 : Number(values.discount || 0);
+
+    let savedPromo = {
       id: Date.now(),
-      code: values.code.toUpperCase(),
-      discount: values.discount,
-      title: values.title || "EXECUTIVE VIP PROMO",
+      code,
+      discount: discountPercent,
+      discount_percent: discountPercent,
+      is_free_ship: isFreeShip,
+      is_active: true,
+      title: values.title || `${discountPercent}% Off Promotion`,
       subtitle:
         values.subtitle ||
-        "Special campaign promotion card for distinguished Alexandre Luxe clientele.",
+        "Special campaign promotion card for distinguished clientele.",
       bg_image:
         values.bg_image ||
         "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop",
@@ -1678,17 +1705,42 @@ const AdminDashboardPage = ({
       usage_count: 0,
       expires: values.expires || "LIMITED TIME",
     };
-    setPromotions((prev) => [newPromo, ...prev]);
+
+    try {
+      const res = await createPromotion({
+        code,
+        title: savedPromo.title,
+        discount_percent: discountPercent,
+        is_free_ship: isFreeShip,
+        is_active: true,
+      });
+      if (res?.data) {
+        savedPromo = {
+          ...savedPromo,
+          ...res.data,
+          discount: res.data.discount_percent ?? discountPercent,
+        };
+      }
+    } catch (err) {
+      console.warn("Could not save promotion to backend:", err);
+    }
+
+    setPromotions((prev) => [savedPromo, ...prev]);
     notification.success({
       message: "PROMO CODE CREATED",
-      description: `Discount coupon "${newPromo.code}" is now active!`,
+      description: `Discount coupon "${savedPromo.code}" is now active!`,
       placement: "bottomRight",
     });
     setPromoModalOpen(false);
     promoForm.resetFields();
   };
 
-  const handleDeletePromo = (id) => {
+  const handleDeletePromo = async (id) => {
+    try {
+      await deletePromotion(id);
+    } catch (err) {
+      console.warn("Could not delete promotion from backend:", err);
+    }
     setPromotions((prev) => prev.filter((p) => p.id !== id));
     notification.success({
       message: "PROMO CODE DELETED",
@@ -1897,26 +1949,30 @@ const AdminDashboardPage = ({
         let stockBadge = null;
         if (stockNum === 0) {
           stockBadge = (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-black bg-rose-100 text-rose-800 border border-rose-300 shadow-xs">
-              🚨 OUT OF STOCK (0 pcs)
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+              Out of Stock (0)
             </span>
           );
         } else if (stockNum <= 5) {
           stockBadge = (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300 shadow-xs animate-pulse">
-              ⚠️ LOW STOCK ({stockNum} pcs)
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+              Low Stock ({stockNum})
             </span>
           );
         } else if (stockNum <= 10) {
           stockBadge = (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-extrabold bg-yellow-100 text-yellow-900 border border-yellow-300 shadow-xs">
-              ⚡ LIMITED ({stockNum} pcs)
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-yellow-50 text-yellow-800 border border-yellow-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-yellow-500" />
+              Limited ({stockNum})
             </span>
           );
         } else {
           stockBadge = (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-xs">
-              ✓ IN STOCK ({stockNum} pcs)
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              In Stock ({stockNum})
             </span>
           );
         }
@@ -1980,7 +2036,7 @@ const AdminDashboardPage = ({
           )}
           {record.is_featured && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase font-mono tracking-wider bg-amber-50 text-amber-800 border border-amber-200/90 shadow-2xs">
-              <span className="text-xs">🔥</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
               HOT DROP
             </span>
           )}
@@ -2082,11 +2138,11 @@ const AdminDashboardPage = ({
           size="small"
           className="w-36 text-xs font-bold"
           options={[
-            { value: "pending", label: "🟡 Pending" },
-            { value: "processing", label: "🔵 Processing" },
-            { value: "shipped", label: "🟣 Shipped" },
-            { value: "completed", label: "🟢 Delivered" },
-            { value: "cancelled", label: "🔴 Cancelled" },
+            { value: "pending", label: "Pending" },
+            { value: "processing", label: "Processing" },
+            { value: "shipped", label: "Shipped" },
+            { value: "completed", label: "Delivered" },
+            { value: "cancelled", label: "Cancelled" },
           ]}
         />
       ),
@@ -2148,7 +2204,7 @@ const AdminDashboardPage = ({
                 className="w-full h-full object-cover"
               />
             ) : record.role === "driver" ? (
-              "🚚"
+              <CarOutlined />
             ) : name ? (
               name.charAt(0)
             ) : (
@@ -2162,8 +2218,8 @@ const AdminDashboardPage = ({
             <span className="text-[10px] text-neutral-500 font-mono block">
               {record.email}
               {record.vehicle_tag && (
-                <span className="text-blue-700 font-bold ml-1">
-                  • 🚚 {record.vehicle_tag}
+                <span className="text-blue-700 font-bold ml-1.5 inline-flex items-center gap-1">
+                  • <CarOutlined className="text-[10px]" /> {record.vehicle_tag}
                 </span>
               )}
             </span>
@@ -2370,8 +2426,8 @@ const AdminDashboardPage = ({
               <span className="font-serif font-black text-sm tracking-wider uppercase bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent block">
                 LEGACY STORE
               </span>
-              <span className="text-[9px] font-mono font-bold text-amber-400/90 tracking-widest uppercase flex items-center gap-1 mt-0.5">
-                <CrownOutlined style={{ fontSize: "10px" }} /> ATELIER COMMAND
+              <span className="text-[10px] font-mono font-bold text-amber-400/90 tracking-widest uppercase flex items-center gap-1 mt-0.5">
+                ADMIN PANEL
               </span>
             </div>
           </div>
@@ -2704,18 +2760,17 @@ const AdminDashboardPage = ({
 
                 <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                   <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-bold uppercase tracking-widest text-amber-300">
-                      <ThunderboltOutlined className="text-amber-400" />
-                      <span>EXECUTIVE ATELIER INTELLIGENCE</span>
-                    </div>
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-amber-300/90 block">
+                      Dashboard Overview
+                    </span>
                     <h1 className="text-2xl sm:text-3xl font-serif font-black uppercase tracking-tight text-white m-0">
-                      WELCOME BACK, SUPERADMIN
+                      Store Management
                     </h1>
                     <p className="text-xs sm:text-sm text-indigo-200/90 font-light max-w-xl m-0">
-                      Real-time store telemetry across{" "}
-                      <span className="text-emerald-300 font-bold">{products.length} curated pieces</span>,{" "}
-                      <span className="text-amber-300 font-bold">{orders.length} client orders</span>, and{" "}
-                      <span className="text-rose-300 font-bold">{users.length} VIP accounts</span>.
+                      Manage{" "}
+                      <span className="text-emerald-300 font-bold">{products.length} products</span>,{" "}
+                      <span className="text-amber-300 font-bold">{orders.length} orders</span>, and{" "}
+                      <span className="text-rose-300 font-bold">{users.length} users</span> from one place.
                     </p>
                   </div>
 
@@ -3201,11 +3256,11 @@ const AdminDashboardPage = ({
                       className="w-36 h-10 font-medium text-xs"
                       options={[
                         { value: "all", label: "All Statuses" },
-                        { value: "pending", label: "⏳ Pending" },
-                        { value: "confirmed", label: "✓ Confirmed" },
-                        { value: "shipped", label: "🚚 Shipped" },
-                        { value: "delivered", label: "✨ Delivered" },
-                        { value: "cancelled", label: "✕ Cancelled" },
+                        { value: "pending", label: "Pending" },
+                        { value: "confirmed", label: "Confirmed" },
+                        { value: "shipped", label: "Shipped" },
+                        { value: "delivered", label: "Delivered" },
+                        { value: "cancelled", label: "Cancelled" },
                       ]}
                     />
 
@@ -3370,77 +3425,142 @@ const AdminDashboardPage = ({
           {/* TAB 5: USERS & CLIENTS MANAGEMENT */}
           {activeTab === "users" && (
             <div className="space-y-6">
-              <div className="bg-white p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
-                <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      <h2 className="text-xl font-black font-serif uppercase tracking-tight text-black mb-1">
-                        USER, CLIENT & DELIVERY DRIVER MANAGEMENT
-                      </h2>
-                      <span className="bg-neutral-100 text-neutral-800 border border-neutral-200 text-[10px] font-mono font-extrabold px-2.5 py-0.5 rounded-full">
-                        {filteredUsers.length} of {users.length} Users
+              {/* Summary Metric Strip */}
+              <Row gutter={[16, 16]}>
+                <Col xs={12} sm={6}>
+                  <div className="bg-gradient-to-br from-indigo-50 via-white to-white border border-indigo-200/80 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-700 block">
+                        Total Accounts
+                      </span>
+                      <span className="text-2xl font-black font-mono text-indigo-950">
+                        {users.length}
                       </span>
                     </div>
-                    <p className="text-xs text-neutral-500 font-light">
-                      View all registered store users, manage SuperAdmin roles,
-                      register Delivery Drivers (Courier App), and update VIP
-                      client details.
-                    </p>
+                    <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg">
+                      <UserOutlined />
+                    </div>
+                  </div>
+                </Col>
+                <Col xs={12} sm={6}>
+                  <div className="bg-gradient-to-br from-rose-50 via-white to-white border border-rose-200/80 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-700 block">
+                        VIP Clients
+                      </span>
+                      <span className="text-2xl font-black font-mono text-rose-950">
+                        {users.filter((u) => !u.role || u.role === "user").length}
+                      </span>
+                    </div>
+                    <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-lg">
+                      <ShoppingOutlined />
+                    </div>
+                  </div>
+                </Col>
+                <Col xs={12} sm={6}>
+                  <div className="bg-gradient-to-br from-amber-50 via-white to-white border border-amber-200/80 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-800 block">
+                        SuperAdmins
+                      </span>
+                      <span className="text-2xl font-black font-mono text-amber-950">
+                        {users.filter((u) => u.role === "admin").length}
+                      </span>
+                    </div>
+                    <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">
+                      <CrownOutlined />
+                    </div>
+                  </div>
+                </Col>
+                <Col xs={12} sm={6}>
+                  <div className="bg-gradient-to-br from-sky-50 via-white to-white border border-sky-200/80 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-sky-700 block">
+                        Drivers
+                      </span>
+                      <span className="text-2xl font-black font-mono text-sky-950">
+                        {drivers.length}
+                      </span>
+                    </div>
+                    <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg">
+                      <CarOutlined />
+                    </div>
+                  </div>
+                </Col>
+              </Row>
+
+              <div className="bg-white p-5 sm:p-6 rounded-2xl border border-indigo-100 shadow-xs space-y-4">
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <h2 className="text-lg sm:text-xl font-black font-serif uppercase tracking-tight text-neutral-900 m-0">
+                          USER, CLIENT & DRIVER DIRECTORY
+                        </h2>
+                        <span className="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-mono font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
+                          {filteredUsers.length} of {users.length} Users
+                        </span>
+                      </div>
+                      <p className="text-xs text-neutral-500 font-light mt-0.5 mb-0">
+                        Manage client accounts, admin permissions, and delivery drivers.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Button
+                        type="default"
+                        icon={<CarOutlined className="text-sky-600" />}
+                        onClick={() => {
+                          setEditingUser(null);
+                          userForm.resetFields();
+                          userForm.setFieldsValue({ role: "driver" });
+                          setUserModalOpen(true);
+                        }}
+                        className="bg-sky-50 hover:bg-sky-100 text-sky-900 border-sky-200 font-bold text-xs uppercase tracking-wider h-9 px-3.5 rounded-xl flex items-center justify-center gap-1.5 shadow-2xs shrink-0 cursor-pointer"
+                      >
+                        <span>Register Driver</span>
+                      </Button>
+
+                      <Button
+                        type="primary"
+                        icon={<UserAddOutlined />}
+                        onClick={() => {
+                          setEditingUser(null);
+                          userForm.resetFields();
+                          userForm.setFieldsValue({ role: "user" });
+                          setUserModalOpen(true);
+                        }}
+                        className="bg-gradient-to-r from-rose-500 to-pink-600 hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider h-9 px-4 rounded-xl shadow-md shadow-rose-500/20 border-none flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                      >
+                        <span>New Client</span>
+                      </Button>
+                    </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    {/* User Role Filter */}
+                  {/* Filter & Search Row */}
+                  <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-neutral-100">
                     <Select
                       value={userRoleFilter}
                       onChange={setUserRoleFilter}
-                      className="w-36 h-10 font-medium text-xs"
+                      className="w-40 h-9 font-medium text-xs"
                       options={[
                         { value: "all", label: "All Roles" },
-                        { value: "user", label: "👑 VIP Clients" },
-                        { value: "admin", label: "⚡ SuperAdmin" },
-                        { value: "driver", label: "🚚 Drivers" },
+                        { value: "user", label: "VIP Clients" },
+                        { value: "admin", label: "SuperAdmin" },
+                        { value: "driver", label: "Drivers" },
                       ]}
                     />
 
-                    {/* User Search Input */}
-                    <div className="relative flex-1 sm:w-64 min-w-[190px]">
+                    <div className="relative flex-1 min-w-[220px]">
                       <Input
-                        placeholder="Search name, email, phone..."
+                        placeholder="Search by name, email, or phone..."
                         prefix={<SearchOutlined className="text-neutral-400 text-sm mr-1.5" />}
                         value={userSearchTerm}
                         onChange={(e) => setUserSearchTerm(e.target.value)}
                         allowClear
-                        className="w-full text-xs font-medium rounded-xl border border-neutral-300 hover:border-black focus:border-black bg-neutral-50/70 focus:bg-white text-black placeholder:text-neutral-400 shadow-2xs h-10 px-3 transition-all"
+                        className="w-full text-xs font-medium rounded-xl border border-neutral-200 hover:border-indigo-400 focus:border-indigo-500 bg-neutral-50/70 focus:bg-white text-black placeholder:text-neutral-400 h-9 px-3 transition-all"
                       />
                     </div>
-
-                    <Button
-                      type="default"
-                      icon={<CarOutlined className="text-blue-600" />}
-                      onClick={() => {
-                        setEditingUser(null);
-                        userForm.resetFields();
-                        userForm.setFieldsValue({ role: "driver" });
-                        setUserModalOpen(true);
-                      }}
-                      className="bg-blue-50 hover:bg-blue-100 text-blue-900 border-blue-300 font-extrabold text-xs uppercase tracking-wider h-10 px-4 rounded-xl flex items-center justify-center gap-1.5 shadow-xs shrink-0 cursor-pointer"
-                    >
-                      <span>REGISTER DRIVER</span>
-                    </Button>
-
-                    <Button
-                      type="primary"
-                      icon={<UserAddOutlined />}
-                      onClick={() => {
-                        setEditingUser(null);
-                        userForm.resetFields();
-                        userForm.setFieldsValue({ role: "user" });
-                        setUserModalOpen(true);
-                      }}
-                      className="bg-black hover:bg-neutral-800 text-white font-extrabold text-xs uppercase tracking-widest h-10 px-4 rounded-xl shadow-md border-none flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
-                    >
-                      <span>NEW CLIENT</span>
-                    </Button>
                   </div>
                 </div>
 
@@ -3508,7 +3628,7 @@ const AdminDashboardPage = ({
                   }}
                   className="bg-black hover:bg-neutral-800 text-white font-black text-xs uppercase tracking-widest h-10 px-5 rounded-lg shadow-md border-none flex items-center justify-center gap-2"
                 >
-                  🚚 + REGISTER NEW DELIVERY DRIVER
+                  + Register Delivery Driver
                 </Button>
               </div>
 
@@ -3643,45 +3763,300 @@ const AdminDashboardPage = ({
           )}
 
           {/* TAB 7: ANALYTICS */}
-          {activeTab === "analytics" && (
-            <div className="space-y-6">
-              <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs">
-                <h2 className="text-xl font-black font-serif uppercase tracking-tight text-black mb-1">
-                  REVENUE & SALES ANALYTICS
-                </h2>
-                <p className="text-xs text-neutral-500 font-light">
-                  Executive analytics overview.
-                </p>
-              </div>
+          {activeTab === "analytics" && (() => {
+            const avgOrderValue = orders.length
+              ? totalRevenue / orders.length
+              : 0;
+            const fulfillmentRate = orders.length
+              ? Math.round((completedOrders / orders.length) * 100)
+              : 100;
+            const totalInventoryValue = products.reduce(
+              (sum, p) => sum + Number(p.price || 0) * Number(p.stock || 0),
+              0,
+            );
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-white border border-neutral-200 p-6 rounded-2xl shadow-xs space-y-2">
-                  <span className="text-xs font-bold text-neutral-500 uppercase font-mono tracking-widest block">
-                    GROSS STORE REVENUE
-                  </span>
-                  <div className="text-3xl font-black font-mono text-emerald-600">
-                    $
-                    {totalRevenue.toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
+            const bakongOrders = orders.filter((o) =>
+              String(o.payment_method || "").toLowerCase().includes("bakong") ||
+              String(o.payment_method || "").toLowerCase().includes("khqr"),
+            ).length;
+            const cardOrders = orders.filter((o) =>
+              String(o.payment_method || "").toLowerCase().includes("card") ||
+              String(o.payment_method || "").toLowerCase().includes("stripe"),
+            ).length;
+            const codOrders = Math.max(0, orders.length - bakongOrders - cardOrders);
+
+            const pendingCount = orders.filter((o) => (o.status || "pending") === "pending").length;
+            const processingCount = orders.filter((o) => o.status === "processing").length;
+            const shippedCount = orders.filter((o) => o.status === "shipped").length;
+
+            const inStockCount = products.filter((p) => Number(p.stock || 0) > 5).length;
+            const lowStockCount = products.filter((p) => {
+              const s = Number(p.stock || 0);
+              return s > 0 && s <= 5;
+            }).length;
+            const outOfStockCount = products.filter((p) => Number(p.stock || 0) === 0).length;
+
+            return (
+              <div className="space-y-6">
+                {/* Header */}
+                <div className="bg-white p-5 sm:p-6 rounded-2xl border border-indigo-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-xl font-black font-serif uppercase tracking-tight text-neutral-900 m-0">
+                      REVENUE & SALES ANALYTICS
+                    </h2>
+                    <p className="text-xs text-neutral-500 font-light mt-1 mb-0">
+                      Live store performance across orders, inventory, and payment methods.
+                    </p>
                   </div>
+                  <Button
+                    icon={<ReloadOutlined />}
+                    onClick={onRefreshData}
+                    className="rounded-xl font-bold text-xs uppercase border-indigo-200 text-indigo-700 hover:text-indigo-900 hover:border-indigo-400 h-9 px-4"
+                  >
+                    Refresh Data
+                  </Button>
                 </div>
 
-                <div className="bg-white border border-neutral-200 p-6 rounded-2xl shadow-xs space-y-2">
-                  <span className="text-xs font-bold text-neutral-500 uppercase font-mono tracking-widest block">
-                    FULFILLMENT SUCCESS RATE
-                  </span>
-                  <div className="text-3xl font-black font-mono text-black">
-                    {orders.length
-                      ? Math.round((completedOrders / orders.length) * 100)
-                      : 100}
-                    %
+                {/* 4 KPI Cards */}
+                <Row gutter={[16, 16]}>
+                  <Col xs={24} sm={12} lg={6}>
+                    <div className="bg-gradient-to-br from-emerald-50 via-teal-50/40 to-white border border-emerald-200/90 rounded-2xl p-5 shadow-2xs space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-emerald-800 uppercase font-mono tracking-widest">
+                          Gross Revenue
+                        </span>
+                        <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-sm">
+                          <DollarOutlined />
+                        </div>
+                      </div>
+                      <div className="text-2xl font-black font-mono text-emerald-950">
+                        ${totalRevenue.toLocaleString(undefined, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </div>
+                      <span className="text-[11px] font-mono text-emerald-700 block">
+                        From {orders.length} total orders
+                      </span>
+                    </div>
+                  </Col>
+
+                  <Col xs={24} sm={12} lg={6}>
+                    <div className="bg-gradient-to-br from-indigo-50 via-purple-50/40 to-white border border-indigo-200/90 rounded-2xl p-5 shadow-2xs space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-indigo-800 uppercase font-mono tracking-widest">
+                          Avg Order Value
+                        </span>
+                        <div className="w-9 h-9 rounded-xl bg-indigo-500 text-white flex items-center justify-center shadow-sm">
+                          <RiseOutlined />
+                        </div>
+                      </div>
+                      <div className="text-2xl font-black font-mono text-indigo-950">
+                        ${avgOrderValue.toFixed(2)}
+                      </div>
+                      <span className="text-[11px] font-mono text-indigo-700 block">
+                        Per customer checkout
+                      </span>
+                    </div>
+                  </Col>
+
+                  <Col xs={24} sm={12} lg={6}>
+                    <div className="bg-gradient-to-br from-sky-50 via-cyan-50/40 to-white border border-sky-200/90 rounded-2xl p-5 shadow-2xs space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-sky-800 uppercase font-mono tracking-widest">
+                          Fulfillment Rate
+                        </span>
+                        <div className="w-9 h-9 rounded-xl bg-sky-500 text-white flex items-center justify-center shadow-sm">
+                          <CheckCircleOutlined />
+                        </div>
+                      </div>
+                      <div className="text-2xl font-black font-mono text-sky-950">
+                        {fulfillmentRate}%
+                      </div>
+                      <span className="text-[11px] font-mono text-sky-700 block">
+                        {completedOrders} delivered orders
+                      </span>
+                    </div>
+                  </Col>
+
+                  <Col xs={24} sm={12} lg={6}>
+                    <div className="bg-gradient-to-br from-amber-50 via-yellow-50/40 to-white border border-amber-200/90 rounded-2xl p-5 shadow-2xs space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-amber-800 uppercase font-mono tracking-widest">
+                          Inventory Value
+                        </span>
+                        <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
+                          <AppstoreOutlined />
+                        </div>
+                      </div>
+                      <div className="text-2xl font-black font-mono text-amber-950">
+                        ${totalInventoryValue.toLocaleString(undefined, {
+                          minimumFractionDigits: 0,
+                          maximumFractionDigits: 0,
+                        })}
+                      </div>
+                      <span className="text-[11px] font-mono text-amber-800 block">
+                        Across {products.length} products
+                      </span>
+                    </div>
+                  </Col>
+                </Row>
+
+                {/* Charts Row */}
+                <Row gutter={[16, 16]}>
+                  {/* Monthly Revenue Trend */}
+                  <Col xs={24} lg={14}>
+                    <div className="bg-white p-6 rounded-2xl border border-indigo-100 shadow-xs space-y-4 h-full">
+                      <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+                        <div className="flex items-center gap-2">
+                          <BarChartOutlined className="text-indigo-600 text-base" />
+                          <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
+                            6-Month Sales Trend
+                          </h3>
+                        </div>
+                        <span className="text-[11px] font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                          Peak: June ($48.9k)
+                        </span>
+                      </div>
+
+                      <div className="h-48 flex items-end justify-between gap-3 px-2 pt-6 border-b border-neutral-200 pb-2">
+                        {monthlySales.map((item, idx) => {
+                          const heightPct = Math.round((item.revenue / maxRevenue) * 100);
+                          const barGradients = [
+                            "from-indigo-600 to-violet-400",
+                            "from-sky-600 to-cyan-400",
+                            "from-teal-600 to-emerald-400",
+                            "from-emerald-600 to-lime-400",
+                            "from-amber-500 to-yellow-400",
+                            "from-rose-500 to-pink-400",
+                          ];
+                          return (
+                            <div
+                              key={idx}
+                              className="flex-1 flex flex-col items-center gap-2 group cursor-pointer relative"
+                            >
+                              <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-8 bg-neutral-950 text-white text-[10px] font-mono font-bold px-2 py-1 rounded-md shadow-md whitespace-nowrap z-20 pointer-events-none">
+                                ${item.revenue.toLocaleString()} ({item.orders})
+                              </div>
+                              <div className="w-full bg-slate-100 rounded-t-lg overflow-hidden h-36 flex items-end p-0.5">
+                                <div
+                                  style={{ height: `${heightPct}%` }}
+                                  className={`w-full bg-gradient-to-t ${barGradients[idx % barGradients.length]} transition-all duration-500 rounded-t-md`}
+                                />
+                              </div>
+                              <span className="text-[10px] font-extrabold text-neutral-600 uppercase font-mono">
+                                {item.month}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </Col>
+
+                  {/* Order Status & Payment Breakdown */}
+                  <Col xs={24} lg={10}>
+                    <div className="bg-white p-6 rounded-2xl border border-indigo-100 shadow-xs space-y-5 h-full">
+                      <div className="flex items-center gap-2 border-b border-neutral-100 pb-3">
+                        <PieChartOutlined className="text-purple-600 text-base" />
+                        <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
+                          Orders & Payment Breakdown
+                        </h3>
+                      </div>
+
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between text-xs font-mono">
+                          <span className="font-bold text-neutral-700">Bakong KHQR</span>
+                          <span className="font-bold text-indigo-600">{bakongOrders} orders</span>
+                        </div>
+                        <Progress
+                          percent={orders.length ? Math.round((bakongOrders / orders.length) * 100) : 0}
+                          strokeColor="#4f46e5"
+                          showInfo={false}
+                          size="small"
+                        />
+
+                        <div className="flex items-center justify-between text-xs font-mono pt-1">
+                          <span className="font-bold text-neutral-700">Credit / Debit Card</span>
+                          <span className="font-bold text-sky-600">{cardOrders} orders</span>
+                        </div>
+                        <Progress
+                          percent={orders.length ? Math.round((cardOrders / orders.length) * 100) : 0}
+                          strokeColor="#0284c7"
+                          showInfo={false}
+                          size="small"
+                        />
+
+                        <div className="flex items-center justify-between text-xs font-mono pt-1">
+                          <span className="font-bold text-neutral-700">Cash on Delivery</span>
+                          <span className="font-bold text-emerald-600">{codOrders} orders</span>
+                        </div>
+                        <Progress
+                          percent={orders.length ? Math.round((codOrders / orders.length) * 100) : 0}
+                          strokeColor="#059669"
+                          showInfo={false}
+                          size="small"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-neutral-100 text-center">
+                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                          <span className="text-lg font-black font-mono text-amber-700 block">
+                            {pendingCount}
+                          </span>
+                          <span className="text-[10px] font-mono font-bold text-amber-800 uppercase">
+                            Pending
+                          </span>
+                        </div>
+                        <div className="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+                          <span className="text-lg font-black font-mono text-sky-700 block">
+                            {processingCount + shippedCount}
+                          </span>
+                          <span className="text-[10px] font-mono font-bold text-sky-800 uppercase">
+                            In Transit
+                          </span>
+                        </div>
+                        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+                          <span className="text-lg font-black font-mono text-emerald-700 block">
+                            {completedOrders}
+                          </span>
+                          <span className="text-[10px] font-mono font-bold text-emerald-800 uppercase">
+                            Delivered
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </Col>
+                </Row>
+
+                {/* Inventory Health Strip */}
+                <div className="bg-white p-5 rounded-2xl border border-indigo-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
+                      Inventory Stock Health
+                    </h3>
+                    <p className="text-xs text-neutral-500 font-light m-0">
+                      Real-time stock status across all {products.length} catalog items.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-mono font-bold">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      In Stock: {inStockCount}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-mono font-bold">
+                      <span className="w-2 h-2 rounded-full bg-amber-500" />
+                      Low Stock: {lowStockCount}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 text-xs font-mono font-bold">
+                      <span className="w-2 h-2 rounded-full bg-rose-500" />
+                      Out of Stock: {outOfStockCount}
+                    </span>
                   </div>
                 </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* TAB 8: STORE SETTINGS & CONFIG */}
           {activeTab === "settings" && (
@@ -4612,146 +4987,194 @@ const AdminDashboardPage = ({
       {/* User Create / Edit Modal */}
       <Modal
         title={
-          <span className="font-serif font-black uppercase tracking-tight text-lg text-black">
-            {editingUser ? `EDIT USER #${editingUser.id}` : "REGISTER NEW USER"}
-          </span>
+          <div className="flex items-center gap-3 pb-3 border-b border-neutral-100">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-md shadow-rose-500/20 shrink-0">
+              {editingUser ? (
+                <EditOutlined className="text-base" />
+              ) : (
+                <UserAddOutlined className="text-base" />
+              )}
+            </div>
+            <div>
+              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-rose-600 block">
+                {editingUser ? `Account #${editingUser.id}` : "New Account"}
+              </span>
+              <h3 className="font-serif font-black uppercase tracking-tight text-base sm:text-lg text-neutral-900 m-0 leading-tight">
+                {editingUser ? `Edit ${editingUser.name}` : "Register New Client"}
+              </h3>
+            </div>
+          </div>
         }
         open={userModalOpen}
         onCancel={() => setUserModalOpen(false)}
         footer={null}
-        width={520}
+        width={600}
+        style={{ maxWidth: "95vw" }}
+        centered
         destroyOnClose
       >
         <Form
           form={userForm}
           layout="vertical"
           onFinish={handleUserSubmit}
-          className="pt-4 space-y-4"
+          className="pt-3"
         >
-          <Form.Item
-            label={
-              <span className="text-xs font-bold uppercase text-neutral-700">
-                Full Name
-              </span>
-            }
-            name="name"
-            rules={[{ required: true, message: "Please enter user name" }]}
-          >
-            <Input
-              prefix={<UserOutlined className="text-neutral-400" />}
-              placeholder="e.g. Jean-Luc Picard"
-              className="text-xs py-2 rounded-md"
-            />
-          </Form.Item>
+          <div className="bg-slate-50/70 p-4 rounded-2xl border border-neutral-200/80 space-y-1">
+            <Row gutter={12}>
+              <Col xs={24} sm={12}>
+                <Form.Item
+                  label={
+                    <span className="text-[11px] font-bold uppercase text-neutral-700">
+                      Full Name
+                    </span>
+                  }
+                  name="name"
+                  rules={[{ required: true, message: "Please enter user name" }]}
+                  className="mb-3"
+                >
+                  <Input
+                    prefix={<UserOutlined className="text-neutral-400" />}
+                    placeholder="e.g. Jean-Luc Picard"
+                    className="text-xs py-2 rounded-lg"
+                  />
+                </Form.Item>
+              </Col>
 
-          <Form.Item
-            label={
-              <span className="text-xs font-bold uppercase text-neutral-700">
-                Email Address
-              </span>
-            }
-            name="email"
-            rules={[{ required: true, message: "Please enter email" }]}
-          >
-            <Input
-              prefix={<MailOutlined className="text-neutral-400" />}
-              placeholder="user@domain.com"
-              className="text-xs py-2 rounded-md"
-            />
-          </Form.Item>
+              <Col xs={24} sm={12}>
+                <Form.Item
+                  label={
+                    <span className="text-[11px] font-bold uppercase text-neutral-700">
+                      Email Address
+                    </span>
+                  }
+                  name="email"
+                  rules={[{ required: true, message: "Please enter email" }]}
+                  className="mb-3"
+                >
+                  <Input
+                    prefix={<MailOutlined className="text-neutral-400" />}
+                    placeholder="user@domain.com"
+                    className="text-xs py-2 rounded-lg"
+                  />
+                </Form.Item>
+              </Col>
+            </Row>
 
-          <Form.Item
-            label={
-              <span className="text-xs font-bold uppercase text-neutral-700">
-                Role
-              </span>
-            }
-            name="role"
-            initialValue="user"
-          >
-            <Select
-              className="text-xs"
-              options={[
-                { value: "user", label: "👤 VIP Client (Standard User)" },
-                {
-                  value: "driver",
-                  label: "🚚 Delivery Driver (Courier Mobile App)",
-                },
-                { value: "admin", label: "⚡ SuperAdmin (Full Control)" },
-              ]}
-            />
-          </Form.Item>
+            <Row gutter={12}>
+              <Col xs={24} sm={12}>
+                <Form.Item
+                  label={
+                    <span className="text-[11px] font-bold uppercase text-neutral-700">
+                      Account Role
+                    </span>
+                  }
+                  name="role"
+                  initialValue="user"
+                  className="mb-3"
+                >
+                  <Select
+                    className="text-xs"
+                    options={[
+                      { value: "user", label: "VIP Client (Standard User)" },
+                      {
+                        value: "driver",
+                        label: "Delivery Driver (Courier App)",
+                      },
+                      { value: "admin", label: "SuperAdmin (Full Control)" },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
 
-          <Form.Item
-            label={
-              <span className="text-xs font-bold uppercase text-neutral-700">
-                Phone Number
-              </span>
-            }
-            name="phone"
-          >
-            <Input
-              prefix={<PhoneOutlined className="text-neutral-400" />}
-              placeholder="e.g. +855 12 888 999"
-              className="text-xs py-2 rounded-md"
-            />
-          </Form.Item>
+              <Col xs={24} sm={12}>
+                <Form.Item
+                  label={
+                    <span className="text-[11px] font-bold uppercase text-neutral-700">
+                      Phone Number
+                    </span>
+                  }
+                  name="phone"
+                  className="mb-3"
+                >
+                  <Input
+                    prefix={<PhoneOutlined className="text-neutral-400" />}
+                    placeholder="e.g. +855 12 888 999"
+                    className="text-xs py-2 rounded-lg"
+                  />
+                </Form.Item>
+              </Col>
+            </Row>
 
-          <Form.Item
-            label={
-              <span className="text-xs font-bold uppercase text-neutral-700">
-                Vehicle Tag / License Plate (For Delivery Drivers)
-              </span>
-            }
-            name="vehicle_tag"
-          >
-            <Input
-              prefix={<CarOutlined className="text-neutral-400" />}
-              placeholder="e.g. PP-9921 (Sokha Express)"
-              className="text-xs py-2 rounded-md"
-            />
-          </Form.Item>
+            <Row gutter={12}>
+              <Col xs={24} sm={12}>
+                <Form.Item
+                  label={
+                    <span className="text-[11px] font-bold uppercase text-neutral-700">
+                      Vehicle Tag (Drivers Only)
+                    </span>
+                  }
+                  name="vehicle_tag"
+                  className="mb-1"
+                >
+                  <Input
+                    prefix={<CarOutlined className="text-neutral-400" />}
+                    placeholder="e.g. PP-9921"
+                    className="text-xs py-2 rounded-lg"
+                  />
+                </Form.Item>
+              </Col>
 
-          <Form.Item
-            label={
-              <span className="text-xs font-bold uppercase text-neutral-700">
-                {editingUser
-                  ? "New Password (Optional - leave blank to keep current)"
-                  : "Password"}
-              </span>
-            }
-            name="password"
-            rules={[
-              {
-                required: !editingUser,
-                message: "Please enter password",
-              },
-              {
-                min: 6,
-                message: "Password must be at least 6 characters",
-              },
-            ]}
-          >
-            <Input.Password
-              prefix={<LockOutlined className="text-neutral-400" />}
-              placeholder={
-                editingUser
-                  ? "Leave blank to keep existing password"
-                  : "••••••••"
-              }
-              className="text-xs py-2 rounded-md"
-            />
-          </Form.Item>
+              <Col xs={24} sm={12}>
+                <Form.Item
+                  label={
+                    <span className="text-[11px] font-bold uppercase text-neutral-700">
+                      {editingUser
+                        ? "New Password (Optional)"
+                        : "Password"}
+                    </span>
+                  }
+                  name="password"
+                  rules={[
+                    {
+                      required: !editingUser,
+                      message: "Please enter password",
+                    },
+                    {
+                      min: 6,
+                      message: "Password must be at least 6 characters",
+                    },
+                  ]}
+                  className="mb-1"
+                >
+                  <Input.Password
+                    prefix={<LockOutlined className="text-neutral-400" />}
+                    placeholder={
+                      editingUser
+                        ? "Leave blank to keep current"
+                        : "Min 6 characters"
+                    }
+                    className="text-xs py-2 rounded-lg"
+                  />
+                </Form.Item>
+              </Col>
+            </Row>
+          </div>
 
-          <div className="flex justify-end space-x-3 pt-4 border-t border-neutral-200">
-            <Button onClick={() => setUserModalOpen(false)}>Cancel</Button>
+          <div className="flex justify-end gap-2.5 pt-4 mt-4 border-t border-neutral-200">
+            <Button
+              onClick={() => setUserModalOpen(false)}
+              className="h-9 px-5 rounded-xl font-bold text-xs uppercase text-neutral-600"
+            >
+              Cancel
+            </Button>
             <Button
               type="primary"
               htmlType="submit"
               loading={loading}
-              className="bg-black hover:bg-neutral-800 text-white font-extrabold text-xs uppercase border-none px-6"
+              icon={<CheckCircleOutlined />}
+              className="h-9 px-6 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider border-none shadow-md shadow-rose-500/20"
             >
-              {editingUser ? "Update User" : "Register User"}
+              {editingUser ? "Save Changes" : "Create Account"}
             </Button>
           </div>
         </Form>
@@ -5022,23 +5445,23 @@ const AdminDashboardPage = ({
       {/* Product Form Modal (Create / Edit) */}
       <Modal
         title={
-          <div className="flex items-center gap-3 pb-3 border-b border-neutral-100">
-            <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center font-bold shadow-md">
+          <div className="flex items-center gap-3.5 pb-3.5 border-b border-indigo-100/80">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center font-bold shadow-lg shadow-indigo-500/25 shrink-0">
               {editingProduct ? (
                 <EditOutlined className="text-lg" />
               ) : (
                 <PlusOutlined className="text-lg" />
               )}
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 mb-0.5">
-                <span className="text-[10px] font-mono font-black uppercase tracking-widest px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">
+                <span className="text-[10px] font-mono font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                   {editingProduct
-                    ? `EDITING CATALOG ITEM #${editingProduct.id}`
+                    ? `EDITING ITEM #${editingProduct.id}`
                     : "NEW CATALOG ADDITION"}
                 </span>
               </div>
-              <h3 className="text-lg font-black font-serif uppercase tracking-tight text-neutral-900 m-0 leading-tight">
+              <h3 className="text-lg sm:text-xl font-black font-serif uppercase tracking-tight text-neutral-900 m-0 leading-tight truncate">
                 {editingProduct
                   ? `EDIT: ${editingProduct.name}`
                   : "CREATE LUXURY ITEM"}
@@ -5049,7 +5472,15 @@ const AdminDashboardPage = ({
         open={productModalOpen}
         onCancel={() => setProductModalOpen(false)}
         footer={null}
-        width={960}
+        width={1020}
+        style={{ maxWidth: "95vw" }}
+        styles={{
+          body: {
+            maxHeight: "78vh",
+            overflowY: "auto",
+            paddingTop: "12px",
+          },
+        }}
         centered
         destroyOnClose
         className="luxury-edit-modal"
@@ -5058,14 +5489,14 @@ const AdminDashboardPage = ({
           form={form}
           layout="vertical"
           onFinish={handleProductSubmit}
-          className="pt-3"
+          className="pt-1"
         >
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* LEFT CARD: Media & Multi-Image Gallery */}
-            <div className="md:col-span-5 bg-neutral-50/70 p-4 rounded-2xl border border-neutral-200/80 space-y-3.5">
-              <h4 className="text-xs font-mono font-black uppercase tracking-widest text-neutral-500 flex items-center gap-1.5 m-0 pb-2 border-b border-neutral-200/60">
-                <EyeOutlined className="text-neutral-700" />
-                <span>1. MEDIA & MULTI-IMAGE GALLERY</span>
+            <div className="lg:col-span-5 bg-gradient-to-br from-slate-50 via-white to-amber-50/30 p-4 sm:p-5 rounded-2xl border border-neutral-200/90 shadow-2xs space-y-4">
+              <h4 className="text-[11px] font-mono font-black uppercase tracking-widest text-indigo-900 flex items-center gap-2 m-0 pb-2.5 border-b border-neutral-200/70">
+                <PictureOutlined className="text-indigo-600 text-sm" />
+                <span>1. MEDIA & GALLERY</span>
               </h4>
 
               {/* Form items for hidden/synced image_url, gallery & color_images values */}
@@ -5278,13 +5709,13 @@ const AdminDashboardPage = ({
                   return (
                     <div className="space-y-3.5">
                       {/* Main Cover Image Hero Card */}
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-black uppercase tracking-wider text-neutral-800">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-black uppercase tracking-wider text-neutral-800 whitespace-nowrap">
                             Primary Cover Photo
                           </span>
-                          <span className="text-[10px] text-neutral-400 font-mono">
-                            Click image to upload (Cloudinary CDN)
+                          <span className="text-[10px] text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-full font-mono font-bold whitespace-nowrap">
+                            Cloudinary CDN
                           </span>
                         </div>
 
@@ -5293,7 +5724,7 @@ const AdminDashboardPage = ({
                             coverInputRef.current &&
                             coverInputRef.current.click()
                           }
-                          className="relative w-full h-36 rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-md group cursor-pointer flex items-center justify-center"
+                          className="relative w-full h-44 rounded-2xl overflow-hidden bg-gradient-to-br from-slate-900 via-neutral-900 to-indigo-950 border-2 border-dashed border-indigo-400/30 hover:border-amber-400/70 shadow-md group cursor-pointer flex items-center justify-center transition-all"
                           title="Click to upload new cover image file to Cloudinary"
                         >
                           {uploadingCover ? (
@@ -5357,23 +5788,23 @@ const AdminDashboardPage = ({
                       </div>
 
                       {/* Gallery Multi-Angle Images Header */}
-                      <div className="space-y-2 pt-1 border-t border-neutral-200/60">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-1.5">
+                      <div className="space-y-2.5 pt-2 border-t border-neutral-200/70">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 whitespace-nowrap">
                             <span className="text-[11px] font-black uppercase text-neutral-800 tracking-wider">
-                              Gallery Angle Images
+                              Gallery Angles
                             </span>
-                            <span className="text-[10px] font-mono font-bold bg-neutral-200 text-neutral-800 px-2 py-0.5 rounded-full">
+                            <span className="text-[10px] font-mono font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">
                               {galleryUrls.length}
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             <Button
                               type="text"
                               size="small"
                               onClick={autoFillMultiAngles}
-                              className="text-[10px] text-emerald-700 hover:text-emerald-900 font-bold bg-emerald-50 hover:bg-emerald-100 rounded px-2 py-0.5"
+                              className="text-[10px] text-emerald-700 hover:text-emerald-900 font-bold bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg px-2.5 h-7"
                             >
                               Presets
                             </Button>
@@ -5386,9 +5817,9 @@ const AdminDashboardPage = ({
                                 galleryInputRef.current.click()
                               }
                               icon={<CloudUploadOutlined />}
-                              className="text-[10px] bg-black hover:bg-neutral-800 font-bold rounded px-2.5"
+                              className="text-[10px] bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-90 border-none font-bold rounded-lg px-3 h-7 shadow-xs"
                             >
-                              Upload Cloudinary
+                              Upload
                             </Button>
                           </div>
                         </div>
@@ -5535,14 +5966,14 @@ const AdminDashboardPage = ({
             </div>
 
             {/* RIGHT CARD: Product General Information & Specifications */}
-            <div className="md:col-span-7 bg-neutral-50/70 p-4 rounded-2xl border border-neutral-200/80 space-y-3.5">
-              <h4 className="text-xs font-mono font-black uppercase tracking-widest text-neutral-500 flex items-center gap-1.5 m-0 pb-2 border-b border-neutral-200/60">
-                <AppstoreOutlined className="text-neutral-700" />
+            <div className="lg:col-span-7 bg-gradient-to-br from-slate-50 via-indigo-50/25 to-white p-4 sm:p-5 rounded-2xl border border-indigo-100 shadow-2xs space-y-3.5">
+              <h4 className="text-[11px] font-mono font-black uppercase tracking-widest text-indigo-900 flex items-center gap-2 m-0 pb-2.5 border-b border-indigo-100/80">
+                <AppstoreOutlined className="text-indigo-600 text-sm" />
                 <span>2. PRODUCT DETAILS & SPECIFICATIONS</span>
               </h4>
 
               <Row gutter={12}>
-                <Col span={14}>
+                <Col xs={24} sm={14}>
                   <Form.Item
                     label={
                       <span className="text-xs font-black uppercase tracking-wider text-neutral-800">
@@ -5562,7 +5993,7 @@ const AdminDashboardPage = ({
                   </Form.Item>
                 </Col>
 
-                <Col span={10}>
+                <Col xs={24} sm={10}>
                   <Form.Item
                     label={
                       <span className="text-xs font-black uppercase tracking-wider text-neutral-800">
@@ -5779,8 +6210,9 @@ const AdminDashboardPage = ({
                     <div className="mb-3 bg-neutral-900 text-white p-3 rounded-xl border border-neutral-700/80 space-y-2">
                       <div className="flex items-center justify-between flex-wrap gap-1.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] font-black uppercase tracking-wider text-amber-400">
-                            🎨 Color Variant Image Mapping
+                          <span className="text-[11px] font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                            <PictureOutlined className="text-amber-400" />
+                            <span>Color Variant Image Mapping</span>
                           </span>
                           <span className="text-[9px] font-mono text-neutral-400">
                             ({parsedColors.length} colors)
@@ -5794,7 +6226,7 @@ const AdminDashboardPage = ({
                             disabled={allImagesList.length === 0}
                             className="bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-[10px] rounded px-2 border-none h-6 flex items-center gap-1 shadow-sm"
                           >
-                            <ThunderboltOutlined />
+                            <ReloadOutlined />
                             <span>Auto-Link in Order</span>
                           </Button>
                           {Object.keys(colorImagesMap).length > 0 && (
@@ -5899,7 +6331,7 @@ const AdminDashboardPage = ({
                 <div className="bg-amber-50/70 p-2.5 rounded-xl border border-amber-200/80 flex items-center justify-between">
                   <div>
                     <span className="text-[11px] font-black uppercase tracking-wider block text-amber-900 flex items-center gap-1.5">
-                      <ThunderboltOutlined className="text-amber-600 text-xs" />
+                      <TagOutlined className="text-amber-600 text-xs" />
                       <span>HOT DROP</span>
                     </span>
                     <span className="text-[9px] text-amber-700/80 block font-light">
@@ -5930,10 +6362,10 @@ const AdminDashboardPage = ({
           </div>
 
           {/* Action Footer */}
-          <div className="flex items-center justify-end gap-3 pt-4 mt-4 border-t border-neutral-200">
+          <div className="flex items-center justify-end gap-3 pt-4 mt-5 border-t border-indigo-100">
             <Button
               onClick={() => setProductModalOpen(false)}
-              className="h-9 px-5 rounded-xl font-bold text-xs uppercase text-neutral-600 hover:text-black border-neutral-300"
+              className="h-10 px-5 rounded-xl font-bold text-xs uppercase text-neutral-600 hover:text-black border-neutral-300"
             >
               Cancel
             </Button>
@@ -5942,7 +6374,7 @@ const AdminDashboardPage = ({
               htmlType="submit"
               loading={loading}
               icon={<CheckCircleOutlined />}
-              className="h-9 px-7 rounded-xl bg-black hover:bg-neutral-800 text-white font-extrabold text-xs uppercase tracking-wider border-none shadow-md"
+              className="h-10 px-7 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white font-extrabold text-xs uppercase tracking-wider border-none shadow-lg shadow-indigo-500/25"
             >
               {editingProduct ? "Save Changes" : "Create Product"}
             </Button>

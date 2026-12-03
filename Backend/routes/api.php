@@ -7,6 +7,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\BakongPaymentController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\PromotionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -57,3 +58,10 @@ Route::delete('/users/{id}', [UserController::class, 'destroy']);
 Route::post('/bakong/generate-khqr', [BakongPaymentController::class, 'generateKhqr']);
 Route::post('/bakong/check-status', [BakongPaymentController::class, 'checkTransactionStatus']);
 Route::post('/bakong/callback', [BakongPaymentController::class, 'handleCallback']);
+
+// Promotion Code Routes
+Route::get('/promotions', [PromotionController::class, 'index']);
+Route::post('/promotions', [PromotionController::class, 'store']);
+Route::put('/promotions/{id}', [PromotionController::class, 'update']);
+Route::delete('/promotions/{id}', [PromotionController::class, 'destroy']);
+Route::post('/promotions/validate', [PromotionController::class, 'validateCode']);

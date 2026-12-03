@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Promotion;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -66,5 +67,47 @@ class DatabaseSeeder extends Seeder
             ProductSeeder::class,
             ReviewSeeder::class,
         ]);
+
+        // Seed default active promotions if none exist
+        if (Promotion::count() === 0) {
+            Promotion::insert([
+                [
+                    'code' => 'LUXE10',
+                    'title' => '10% Off Luxury Collection',
+                    'discount_percent' => 10,
+                    'is_free_ship' => false,
+                    'is_active' => true,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'code' => 'WELCOME20',
+                    'title' => '20% Welcome Offer',
+                    'discount_percent' => 20,
+                    'is_free_ship' => false,
+                    'is_active' => true,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'code' => 'VIP15',
+                    'title' => '15% VIP Member Discount',
+                    'discount_percent' => 15,
+                    'is_free_ship' => false,
+                    'is_active' => true,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'code' => 'FREESHIP',
+                    'title' => 'Complimentary Express Delivery',
+                    'discount_percent' => 0,
+                    'is_free_ship' => true,
+                    'is_active' => true,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+            ]);
+        }
     }
 }

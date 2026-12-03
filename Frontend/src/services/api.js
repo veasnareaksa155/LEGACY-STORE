@@ -697,4 +697,79 @@ export const checkBakongPaymentStatus = async (
   }
 };
 
+// ============================================================================
+// PROMOTION CODES API
+// ============================================================================
+export const fetchPromotions = async () => {
+  try {
+    const data = await requestFetch("/promotions");
+    if (data && Array.isArray(data.data)) {
+      try {
+        localStorage.setItem("lx_promotions", JSON.stringify(data.data));
+      } catch (e) {}
+      return data.data;
+    }
+  } catch (error) {
+    console.warn("fetchPromotions failed, trying axios/cache:", error);
+    try {
+      const response = await api.get("/promotions");
+      if (response.data && Array.isArray(response.data.data)) {
+        return response.data.data;
+      }
+    } catch (e) {}
+    try {
+      const cached = localStorage.getItem("lx_promotions");
+      if (cached) return JSON.parse(cached);
+    } catch (e) {}
+  }
+  return [];
+};
+
+export const createPromotion = async (promoData) => {
+  try {
+    return await requestFetch("/promotions", {
+      method: "POST",
+      body: JSON.stringify(promoData),
+    });
+  } catch (error) {
+    const response = await api.post("/promotions", promoData);
+    return response.data;
+  }
+};
+
+export const updatePromotion = async (id, promoData) => {
+  try {
+    return await requestFetch(`/promotions/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(promoData),
+    });
+  } catch (error) {
+    const response = await api.put(`/promotions/${id}`, promoData);
+    return response.data;
+  }
+};
+
+export const deletePromotion = async (id) => {
+  try {
+    return await requestFetch(`/promotions/${id}`, {
+      method: "DELETE",
+    });
+  } catch (error) {
+    const response = await api.delete(`/promotions/${id}`);
+    return response.data;
+  }
+};
+
+export const validatePromoCode = async (code) => {
+  try {
+    return await requestFetch("/promotions/validate", {
+      method: "POST",
+      body: JSON.stringify({ code }),
+    });
+  } catch (error) {
+    const response = await api.post("/promotions/validate", { code });
+    return response.data;
+  }
+};
+
 export default api;

@@ -247,7 +247,7 @@ const UserAccountPage = ({
   };
 
   const handleSaveProfile = async (values) => {
-    const updated = {
+    let updated = {
       ...profile,
       ...values,
       avatar: avatarImage,
@@ -255,17 +255,25 @@ const UserAccountPage = ({
     };
 
     const userId = profile.id || currentUser?.id;
+    let savedToDb = false;
+
     if (userId) {
       try {
         const res = await updateUser(userId, {
           name: values.name,
+          email: values.email,
           phone: values.phone,
           address: values.address,
           avatar: avatarImage,
         });
         if (res?.data) {
-          updated.avatar = res.data.avatar || avatarImage;
-          updated.avatar_url = res.data.avatar || avatarImage;
+          savedToDb = true;
+          updated = {
+            ...updated,
+            ...res.data,
+            avatar: res.data.avatar || avatarImage,
+            avatar_url: res.data.avatar_url || res.data.avatar || avatarImage,
+          };
         }
       } catch (err) {
         console.warn("Could not sync profile to DB:", err);
@@ -276,12 +284,21 @@ const UserAccountPage = ({
       onUpdateProfile(updated);
     }
 
-    notification.success({
-      message: "VIP PROFILE UPDATED",
-      description: "Your personal account details have been updated successfully.",
-      placement: "bottomRight",
-      duration: 2.5,
-    });
+    if (savedToDb) {
+      notification.success({
+        message: "VIP PROFILE SAVED",
+        description: "Your account details have been saved to the database.",
+        placement: "bottomRight",
+        duration: 2.5,
+      });
+    } else {
+      notification.warning({
+        message: "SAVED LOCALLY",
+        description: "Updated locally, but could not sync to the server. Please check your connection.",
+        placement: "bottomRight",
+        duration: 3.5,
+      });
+    }
 
     setEditModalOpen(false);
   };
