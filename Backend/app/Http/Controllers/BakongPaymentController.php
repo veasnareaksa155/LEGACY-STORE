@@ -224,7 +224,7 @@ class BakongPaymentController extends Controller
                 try {
                     Log::info("Bakong checking payment MD5: {$checkHash} for Order ID: " . ($orderId ?? 'N/A'));
 
-                    $response = Http::timeout(4)->withToken($bakongToken)
+                    $response = Http::timeout(8)->withToken($bakongToken)
                         ->post("{$baseUrl}/check_transaction_by_md5", [
                             'md5' => $checkHash
                         ]);

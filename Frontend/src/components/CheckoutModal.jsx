@@ -445,6 +445,7 @@ const CheckoutModal = ({
   const [verifying, setVerifying] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [qrStartTime, setQrStartTime] = useState(Date.now());
+  const hasConfirmedRef = React.useRef(false);
 
   // Dynamic Store Delivery Config & Selected Method
   const [deliverySettings, setDeliverySettings] = useState(() =>
@@ -500,12 +501,13 @@ const CheckoutModal = ({
     return khqrData || generateClientKhqr(currentOrder?.id || Date.now(), totalAmount, selectedCurrency);
   }, [khqrData, currentOrder?.id, totalAmount, selectedCurrency]);
 
-  // Reactive generation & sync with official backend KHQR
+  // Reactive generation & sync with official backend KHQR (only when modal opens or amount/currency changes)
   useEffect(() => {
     let isCancelled = false;
     if (open && selectedPaymentMethod === "bakong" && totalAmount > 0) {
+      hasConfirmedRef.current = false;
       setQrStartTime(Date.now());
-      const orderId = currentOrder?.id || Date.now();
+      const orderId = Date.now();
       const currentAmt = selectedCurrency === "KHR" ? khrAmount : totalAmount;
 
       generateBakongKhqr(orderId, currentAmt, selectedCurrency)
@@ -528,7 +530,7 @@ const CheckoutModal = ({
     return () => {
       isCancelled = true;
     };
-  }, [open, selectedPaymentMethod, totalAmount, selectedCurrency, currentOrder?.id, khrAmount]);
+  }, [open, selectedPaymentMethod, totalAmount, selectedCurrency, khrAmount]);
 
   const handleSubmit = async (values) => {
     setLoading(true);
@@ -568,27 +570,41 @@ const CheckoutModal = ({
           setCurrentOrder(finalOrder);
 
           // 2. Check if payment was already verified on phone scan
+          const activeMd5 = khqrData?.md5 || response.data?.khqr?.md5;
+          const altMd5 =
+            response.data?.khqr?.md5 && response.data.khqr.md5 !== activeMd5
+              ? response.data.khqr.md5
+              : khqrData?.client_md5 || khqrData?.backend_md5;
+
           const statusRes = await checkBakongPaymentStatus(
-            khqrData?.md5 || response.data?.khqr?.md5,
+            activeMd5,
             finalOrder.id,
             false,
-            khqrData?.client_md5 || khqrData?.backend_md5,
+            altMd5,
             Math.floor((Date.now() - (qrStartTime || Date.now())) / 1000)
           );
 
           if (statusRes && statusRes.paid) {
+            hasConfirmedRef.current = true;
             setLoading(false);
             setPaymentSuccess(true);
             setTimeout(() => {
-              handleBakongCompleteSuccess(finalOrder);
-            }, 1200);
+              handleBakongCompleteSuccess({
+                ...finalOrder,
+                status: "processing",
+                delivery_status: "processing",
+              });
+            }, 900);
             return;
           }
 
-          // If not paid yet, update khqrData if returned from DB
-          let realKhqr = response.data?.khqr || khqrData;
-          if (realKhqr && realKhqr.qr_string) {
-            setKhqrData(realKhqr);
+          // Keep the currently displayed QR/MD5 intact so paid scans are never lost!
+          if (!khqrData?.qr_string && response.data?.khqr?.qr_string) {
+            setKhqrData(response.data.khqr);
+          } else if (response.data?.khqr?.md5 && khqrData) {
+            setKhqrData((prev) =>
+              prev ? { ...prev, backend_md5: response.data.khqr.md5 } : prev,
+            );
           }
           setPolling(true);
           setLoading(false);
@@ -689,10 +705,22 @@ const CheckoutModal = ({
     let intervalId;
     let pollCount = 0;
 
-    if (polling && khqrData?.md5) {
+    const triggerConfirmed = () => {
+      if (hasConfirmedRef.current) return;
+      hasConfirmedRef.current = true;
+      if (intervalId) clearInterval(intervalId);
+      setPolling(false);
+      setVerifying(false);
+      setPaymentSuccess(true); // Show green checkmark immediately
+      setTimeout(() => {
+        handleBakongCompleteSuccess();
+      }, 900);
+    };
+
+    if (polling && khqrData?.md5 && !hasConfirmedRef.current) {
       intervalId = setInterval(async () => {
         pollCount++;
-        if (pollCount > 40) {
+        if (pollCount > 120) {
           clearInterval(intervalId);
           setPolling(false);
           return;
@@ -709,29 +737,20 @@ const CheckoutModal = ({
             elapsedSec,
           );
           if (res && res.paid) {
-            setPolling(false);
-            setVerifying(true); // Show loading spinner
-            setTimeout(() => {
-              setVerifying(false);
-              setPaymentSuccess(true); // Show green checkmark
-              setTimeout(() => {
-                handleBakongCompleteSuccess();
-              }, 1200);
-            }, 800);
+            triggerConfirmed();
             return;
           }
         } catch (e) {
           // Keep polling silently
         }
-      }, 3500);
+      }, 2500);
 
-      // Trigger Bakong status check when user returns to browser tab from bank app
+      // Trigger Bakong status check immediately when user returns to browser tab from bank app
       const handleTabReturn = async () => {
         if (
           document.visibilityState === "visible" &&
           polling &&
-          !paymentSuccess &&
-          !verifying
+          !hasConfirmedRef.current
         ) {
           try {
             const elapsedSec = Math.floor(
@@ -745,15 +764,7 @@ const CheckoutModal = ({
               elapsedSec,
             );
             if (res && res.paid) {
-              setPolling(false);
-              setVerifying(true); // Show loading spinner
-              setTimeout(() => {
-                setVerifying(false);
-                setPaymentSuccess(true); // Show green checkmark
-                setTimeout(() => {
-                  handleBakongCompleteSuccess();
-                }, 1200);
-              }, 800);
+              triggerConfirmed();
             }
           } catch (e) {}
         }
@@ -768,7 +779,7 @@ const CheckoutModal = ({
         document.removeEventListener("visibilitychange", handleTabReturn);
       };
     }
-  }, [polling, khqrData, currentOrder, paymentSuccess, verifying, qrStartTime]);
+  }, [polling, khqrData?.md5, khqrData?.backend_md5, currentOrder?.id, qrStartTime]);
 
   const handleBakongCompleteSuccess = async (completedOrder = null) => {
     setBakongModalOpen(false);
@@ -791,6 +802,8 @@ const CheckoutModal = ({
           discount_amount: promoDiscount,
           promo_code: appliedPromo?.code || null,
           payment_method: "bakong",
+          status: "processing",
+          delivery_status: "processing",
           currency: selectedCurrency,
           items: cartItems.map((item) => ({
             product_id: item.id ? (Number(item.id) || 1) : 1,
