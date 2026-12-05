@@ -680,6 +680,8 @@ const CheckoutModal = ({
   };
 
   const handleCurrencyChange = async (curr) => {
+    hasConfirmedRef.current = false;
+    setBakongRateLimited(false);
     setSelectedCurrency(curr);
     setQrStartTime(Date.now());
     const orderId = currentOrder?.id || Date.now();
@@ -843,7 +845,17 @@ const CheckoutModal = ({
 
     form.resetFields();
     if (finalOrder) {
-      onOrderSuccess(finalOrder);
+      onOrderSuccess({
+        ...finalOrder,
+        status:
+          finalOrder.status && finalOrder.status !== "pending"
+            ? finalOrder.status
+            : "processing",
+        delivery_status:
+          finalOrder.delivery_status && finalOrder.delivery_status !== "pending"
+            ? finalOrder.delivery_status
+            : "processing",
+      });
     }
     notification.success({
       message: "DYNAMIC KHQR PAYMENT CONFIRMED",
