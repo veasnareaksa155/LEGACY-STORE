@@ -217,6 +217,7 @@ class BakongPaymentController extends Controller
         }
 
         // 1. If Bakong Token is present, verify with NBC Bakong Open API (check primary and alternate MD5)
+        $isRateLimited = false;
         if (!empty($bakongToken)) {
             $md5sToCheck = array_filter(array_unique([$md5, $altMd5]));
             foreach ($md5sToCheck as $checkHash) {
@@ -261,9 +262,10 @@ class BakongPaymentController extends Controller
                             ]);
                         }
 
-                        // If NBC Developer Quota is reached (100 req/day limit), do NOT falsely confirm during polling
+                        // If NBC Developer Quota is reached (100 req/day limit), surface rate_limited flag
                         if ($errorCode === 17 || str_contains($resData['responseMessage'] ?? '', 'Daily request limit')) {
                             Log::warning("Bakong Open API daily request limit reached (100 req/day). Awaiting genuine customer payout or NBC webhook.");
+                            $isRateLimited = true;
                             break;
                         }
                     }
@@ -301,7 +303,10 @@ class BakongPaymentController extends Controller
         return response()->json([
             'status' => 'success',
             'paid' => false,
-            'message' => 'Waiting for Bakong payment scan...',
+            'rate_limited' => $isRateLimited,
+            'message' => $isRateLimited
+                ? 'Bakong daily API check limit reached (100 req/day).'
+                : 'Waiting for Bakong payment scan...',
             'md5' => $md5
         ]);
     }

@@ -444,6 +444,7 @@ const CheckoutModal = ({
   const [polling, setPolling] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const [bakongRateLimited, setBakongRateLimited] = useState(false);
   const [qrStartTime, setQrStartTime] = useState(Date.now());
   const hasConfirmedRef = React.useRef(false);
 
@@ -740,10 +741,16 @@ const CheckoutModal = ({
             triggerConfirmed();
             return;
           }
+          if (res && res.rate_limited) {
+            setBakongRateLimited(true);
+            clearInterval(intervalId);
+            setPolling(false);
+            return;
+          }
         } catch (e) {
           // Keep polling silently
         }
-      }, 2500);
+      }, 5000);
 
       // Trigger Bakong status check immediately when user returns to browser tab from bank app
       const handleTabReturn = async () => {
@@ -1246,112 +1253,96 @@ const CheckoutModal = ({
 
                 {/* Minimalist Sub-Panels (Little Text, High Clarity) */}
 
-                {/* 1. BAKONG: Clean Inline Live QR Code */}
+                {/* 1. BAKONG: Clean Minimal QR + Amount & Currency Toggle */}
                 {selectedPaymentMethod === "bakong" && (
-                  <div className="p-4 bg-neutral-50 rounded-2xl border border-neutral-200/90 flex flex-col sm:flex-row items-center justify-between gap-4 animate-fade-in">
-                    {/* QR Code Canvas */}
-                    <div className="flex flex-col items-center shrink-0">
-                      <div className="relative p-2.5 bg-white rounded-xl border border-neutral-200 shadow-2xs flex items-center justify-center min-w-[140px] min-h-[140px]">
-                        {paymentSuccess ? (
-                          <div className="w-[130px] h-[130px] flex flex-col items-center justify-center bg-emerald-50 rounded-lg space-y-1.5 text-emerald-600">
-                            <CheckCircleOutlined className="text-4xl text-emerald-600 animate-bounce" />
-                            <span className="font-mono font-bold text-[10px] uppercase tracking-wider text-emerald-800 text-center">
-                              PAID & CONFIRMED
-                            </span>
-                          </div>
-                        ) : verifying ? (
-                          <div className="w-[130px] h-[130px] flex flex-col items-center justify-center bg-amber-50 rounded-lg space-y-2 text-amber-600">
-                            <SyncOutlined spin className="text-3xl text-amber-600" />
-                            <span className="font-mono font-bold text-[9px] uppercase tracking-wider text-amber-900 text-center px-1">
-                              Verifying Payment...
-                            </span>
-                          </div>
-                        ) : (
-                          <QRCode
-                            value={khqrData?.qr_string || liveKhqr.qr_string}
-                            size={130}
-                            bordered={false}
-                          />
-                        )}
-                      </div>
+                  <div className="py-4 px-4 bg-neutral-50 rounded-2xl border border-neutral-200/90 flex flex-col items-center justify-center gap-3 animate-fade-in">
+                    {/* Currency Toggle */}
+                    <div className="inline-flex items-center bg-white border border-neutral-200 p-0.5 rounded-xl shadow-2xs">
+                      <button
+                        type="button"
+                        onClick={() => handleCurrencyChange("USD")}
+                        className={`px-3.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                          selectedCurrency === "USD"
+                            ? "bg-neutral-950 text-white shadow-xs"
+                            : "text-neutral-600 hover:text-black"
+                        }`}
+                      >
+                        $ USD
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCurrencyChange("KHR")}
+                        className={`px-3.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                          selectedCurrency === "KHR"
+                            ? "bg-red-600 text-white shadow-xs"
+                            : "text-neutral-600 hover:text-black"
+                        }`}
+                      >
+                        ៛ KHR
+                      </button>
+                    </div>
 
-                      {/* Dynamic status radar directly under QR */}
-                      {verifying ? (
-                        <span className="text-[10px] font-mono font-bold text-amber-700 mt-1.5 flex items-center gap-1.5 animate-pulse">
-                          <SyncOutlined spin className="text-amber-600" />
-                          <span>Verifying payout...</span>
-                        </span>
-                      ) : paymentSuccess ? (
-                        <span className="text-[10px] font-mono font-bold text-emerald-700 mt-1.5 flex items-center gap-1">
-                          <CheckCircleOutlined className="text-emerald-600" />
-                          <span>Payment Verified!</span>
-                        </span>
-                      ) : polling ? (
-                        <span className="text-[10px] font-mono font-bold text-emerald-700 mt-1.5 flex items-center gap-1.5 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 shadow-2xs">
-                          <span className="relative flex h-2 w-2">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
+                    {/* QR Code Box */}
+                    <div className="p-3 bg-white rounded-2xl border border-neutral-200 shadow-sm flex items-center justify-center">
+                      {paymentSuccess ? (
+                        <div className="w-[160px] h-[160px] flex flex-col items-center justify-center bg-emerald-50 rounded-xl space-y-2 text-emerald-600">
+                          <CheckCircleOutlined className="text-4xl text-emerald-600 animate-bounce" />
+                          <span className="font-mono font-bold text-[10px] uppercase tracking-wider text-emerald-800 text-center">
+                            PAID & CONFIRMED
                           </span>
-                          <span>Scanning Bakong Network...</span>
-                        </span>
+                        </div>
+                      ) : verifying ? (
+                        <div className="w-[160px] h-[160px] flex flex-col items-center justify-center bg-amber-50 rounded-xl space-y-2 text-amber-600">
+                          <SyncOutlined spin className="text-3xl text-amber-600" />
+                          <span className="font-mono font-bold text-[10px] uppercase tracking-wider text-amber-900 text-center px-2">
+                            Verifying...
+                          </span>
+                        </div>
                       ) : (
-                        <span className="text-[10px] font-mono text-neutral-400 mt-1.5 flex items-center gap-1">
-                          <QrcodeOutlined className="text-red-600" />
-                          <span>Scan with bank app</span>
-                        </span>
+                        <QRCode
+                          value={khqrData?.qr_string || liveKhqr.qr_string}
+                          size={160}
+                          bordered={false}
+                        />
                       )}
                     </div>
 
-                    {/* Amount, Currency Toggle & Info */}
-                    <div className="flex-1 w-full flex flex-col justify-between items-center sm:items-start space-y-2 text-center sm:text-left">
-                      {/* Currency Toggle */}
-                      <div className="inline-flex items-center bg-white border border-neutral-300 p-0.5 rounded-xl shadow-2xs">
-                        <button
-                          type="button"
-                          onClick={() => handleCurrencyChange("USD")}
-                          className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-                            selectedCurrency === "USD"
-                              ? "bg-neutral-950 text-white shadow-xs"
-                              : "text-neutral-600 hover:text-black"
-                          }`}
-                        >
-                          $ USD
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleCurrencyChange("KHR")}
-                          className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-                            selectedCurrency === "KHR"
-                              ? "bg-red-600 text-white shadow-xs"
-                              : "text-neutral-600 hover:text-black"
-                          }`}
-                        >
-                          ៛ KHR
-                        </button>
-                      </div>
+                    {/* Clean Amount */}
+                    <span className="text-xl sm:text-2xl font-serif font-black text-neutral-950 leading-none">
+                      {selectedCurrency === "KHR"
+                        ? `${khrAmount.toLocaleString()} ៛`
+                        : `$${totalAmount.toFixed(2)}`}
+                    </span>
 
-                      {/* Prominent Amount */}
-                      <div>
-                        <span className="text-2xl sm:text-3xl font-serif font-black text-neutral-950 block leading-tight">
-                          {selectedCurrency === "KHR"
-                            ? `${khrAmount.toLocaleString()} ៛`
-                            : `$${totalAmount.toFixed(2)}`}
+                    {/* Clean Checkout Status Indicator */}
+                    {paymentSuccess ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-mono font-bold text-emerald-700">
+                        <CheckCircleOutlined className="text-emerald-600" />
+                        <span>Payment Confirmed!</span>
+                      </span>
+                    ) : verifying ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-mono font-bold text-amber-800">
+                        <SyncOutlined spin className="text-amber-600" />
+                        <span>Verifying Payment...</span>
+                      </span>
+                    ) : bakongRateLimited ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-[10px] font-mono font-bold text-rose-700 text-center">
+                        <span>Bakong daily check limit reached — click Confirm Order</span>
+                      </span>
+                    ) : polling ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50/90 border border-emerald-200 text-[11px] font-mono font-bold text-emerald-700">
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
                         </span>
-                        <span className="text-[10px] font-mono text-neutral-500 block mt-0.5">
-                          {khqrData?.merchant_name || "REAKSA VEASNA"} • {khqrData?.merchant_id || "veasna_reaksa@bkrt"}
-                        </span>
-                      </div>
-
-                      {/* Mobile DeepLink for mobile browser users */}
-                      <a
-                        href={khqrData?.deeplink || liveKhqr.deeplink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex sm:hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white text-[10px] font-mono font-bold uppercase tracking-wider shadow-2xs"
-                      >
-                        <MobileOutlined /> Tap to Pay in Bank App
-                      </a>
-                    </div>
+                        <span>Waiting for Bakong Payment...</span>
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-mono text-neutral-500 flex items-center gap-1.5">
+                        <QrcodeOutlined className="text-red-600" />
+                        <span>Scan QR with any Bakong bank app</span>
+                      </span>
+                    )}
                   </div>
                 )}
 
