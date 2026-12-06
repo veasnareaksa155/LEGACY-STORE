@@ -631,11 +631,19 @@ export const createUser = async (userData) => {
 
 export const updateUser = async (id, userData) => {
   try {
-    const response = await api.put(`/users/${id}`, userData);
-    return response.data;
+    return await requestFetch(`/users/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(userData),
+    });
   } catch (error) {
-    console.error(`Error updating user #${id}:`, error);
-    throw error;
+    console.warn(`requestFetch updateUser #${id} failed, trying axios:`, error);
+    try {
+      const response = await api.put(`/users/${id}`, userData);
+      return response.data;
+    } catch (err) {
+      console.error(`Error updating user #${id}:`, err);
+      throw err;
+    }
   }
 };
 

@@ -609,12 +609,7 @@ const CheckoutModal = ({
           }
           setPolling(true);
           setLoading(false);
-          notification.info({
-            message: "AWAITING BAKONG SCAN",
-            description: "Please scan the QR code above with ABA Mobile, Acleda or any bank app.",
-            placement: "bottomRight",
-            duration: 3,
-          });
+          setBakongModalOpen(true);
         } catch (submitErr) {
           console.warn(
             "submitOrder error, initiating resilient local session:",
@@ -752,7 +747,7 @@ const CheckoutModal = ({
         } catch (e) {
           // Keep polling silently
         }
-      }, 5000);
+      }, bakongModalOpen ? 2000 : 4500);
 
       // Trigger Bakong status check immediately when user returns to browser tab from bank app
       const handleTabReturn = async () => {
@@ -788,7 +783,7 @@ const CheckoutModal = ({
         document.removeEventListener("visibilitychange", handleTabReturn);
       };
     }
-  }, [polling, khqrData?.md5, khqrData?.backend_md5, currentOrder?.id, qrStartTime]);
+  }, [polling, bakongModalOpen, khqrData?.md5, khqrData?.backend_md5, currentOrder?.id, qrStartTime]);
 
   const handleBakongCompleteSuccess = async (completedOrder = null) => {
     setBakongModalOpen(false);
@@ -1294,8 +1289,15 @@ const CheckoutModal = ({
                       </button>
                     </div>
 
-                    {/* QR Code Box */}
-                    <div className="p-3 bg-white rounded-2xl border border-neutral-200 shadow-sm flex items-center justify-center">
+                    {/* QR Code Box (Click to open enlarged Bakong QR Popup) */}
+                    <div
+                      onClick={() => {
+                        setPolling(true);
+                        setBakongModalOpen(true);
+                      }}
+                      className="p-3 bg-white rounded-2xl border border-neutral-200 hover:border-black shadow-sm hover:shadow-md flex items-center justify-center cursor-pointer transition-all group relative"
+                      title="Click to open Bakong QR Payment Popup"
+                    >
                       {paymentSuccess ? (
                         <div className="w-[160px] h-[160px] flex flex-col items-center justify-center bg-emerald-50 rounded-xl space-y-2 text-emerald-600">
                           <CheckCircleOutlined className="text-4xl text-emerald-600 animate-bounce" />

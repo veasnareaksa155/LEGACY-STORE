@@ -114,6 +114,7 @@ function App() {
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [checkoutPendingAuth, setCheckoutPendingAuth] = useState(false);
   const [orderSuccessData, setOrderSuccessData] = useState(null);
   const [deliveryTrackingOpen, setDeliveryTrackingOpen] = useState(false);
   const [activeDeliveryOrder, setActiveDeliveryOrder] = useState(() => {
@@ -497,6 +498,7 @@ function App() {
 
     // Proceed to checkout:
     if (!currentUser) {
+      setCheckoutPendingAuth(true);
       setAuthModalOpen(true);
       notification.info({
         message: "ACCOUNT REQUIRED TO CHECKOUT",
@@ -1058,13 +1060,18 @@ function App() {
         {/* Auth Modal (Login for Client VIP Storefront) */}
         <AuthModal
           open={authModalOpen}
-          onClose={() => setAuthModalOpen(false)}
+          onClose={() => {
+            setAuthModalOpen(false);
+            setCheckoutPendingAuth(false);
+          }}
           onLoginSuccess={(userData) => {
             setCurrentUser({ ...userData, role: "user" });
             setUserSessionRole("user");
-            if (cartItems.length > 0) {
+            if (checkoutPendingAuth && cartItems.length > 0) {
+              setCheckoutPendingAuth(false);
               setCheckoutOpen(true);
             } else {
+              setCheckoutPendingAuth(false);
               setActivePage("account");
             }
           }}
@@ -1088,6 +1095,7 @@ function App() {
             setCartOpen(false);
             setAppliedPromo(promoObj);
             if (!currentUser) {
+              setCheckoutPendingAuth(true);
               setAuthModalOpen(true);
               notification.info({
                 message: "ACCOUNT REQUIRED TO CHECKOUT",
