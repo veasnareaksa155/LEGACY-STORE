@@ -413,9 +413,15 @@ export const createProduct = async (productData) => {
       method: "POST",
       body: JSON.stringify(productData),
     });
+    if (result && (result.errors || result.success === false)) {
+      throw new Error(result.message || "Failed to create product.");
+    }
     clearProductCache();
     return result;
   } catch (error) {
+    if (error?.message && !error.message.includes("unreachable")) {
+      throw error;
+    }
     console.warn("createProduct fetch failed, falling back to axios:", error);
     const response = await api.post("/products", productData);
     clearProductCache();
@@ -429,9 +435,15 @@ export const updateProduct = async (id, productData) => {
       method: "PUT",
       body: JSON.stringify(productData),
     });
+    if (result && (result.errors || result.success === false)) {
+      throw new Error(result.message || "Failed to update product.");
+    }
     clearProductCache();
     return result;
   } catch (error) {
+    if (error?.message && !error.message.includes("unreachable")) {
+      throw error;
+    }
     console.warn(
       `updateProduct #${id} fetch failed, falling back to axios:`,
       error,

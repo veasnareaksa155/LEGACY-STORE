@@ -1393,7 +1393,10 @@ const AdminDashboardPage = ({
     } catch (error) {
       notification.error({
         message: "SAVING FAILED",
-        description: "Failed to save product. Please check form inputs.",
+        description:
+          error?.response?.data?.message ||
+          error?.message ||
+          "Failed to save product. Please check form inputs (including Cover Photo & Category).",
         placement: "bottomRight",
       });
     } finally {
