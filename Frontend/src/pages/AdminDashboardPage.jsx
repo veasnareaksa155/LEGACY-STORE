@@ -959,16 +959,6 @@ const AdminDashboardPage = ({
 
           {/* Right Action Controls */}
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={triggerTestNotification}
-              className="bg-neutral-900 hover:bg-neutral-800 text-amber-400 border border-amber-500/40 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap"
-              title="Simulate live notification toast"
-            >
-              <ThunderboltOutlined className="text-amber-400 text-xs" />
-              <span>+ Test</span>
-            </button>
-
             {unreadNotifCount > 0 && (
               <button
                 type="button"
