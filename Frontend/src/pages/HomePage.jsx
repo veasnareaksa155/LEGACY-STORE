@@ -948,7 +948,7 @@ const HomePage = ({
       <HeroSlider onExploreCategory={onExploreCategory} />
 
       {/* 2. Merry Christmas Atelier Celebration Showcase */}
-      <section className="relative overflow-hidden bg-[#0a1410] text-white border-y border-amber-500/25">
+      <section className="relative overflow-hidden bg-[#0a1410] text-white border-y border-amber-500/25 mt-8 sm:mt-12">
         {/* Festive Snowfall inside the Holiday Showcase */}
         {snowEnabled && (
           <div className="absolute inset-0 pointer-events-none z-0 opacity-60">
