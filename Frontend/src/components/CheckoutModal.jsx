@@ -515,7 +515,6 @@ const CheckoutModal = ({
         .then((res) => {
           if (!isCancelled && res?.data) {
             setKhqrData(res.data);
-            setPolling(true);
           }
         })
         .catch((err) => {
@@ -523,7 +522,6 @@ const CheckoutModal = ({
           if (!isCancelled) {
             const fallback = generateClientKhqr(orderId, currentAmt, selectedCurrency);
             setKhqrData(fallback);
-            setPolling(true);
           }
         });
     }
@@ -1260,103 +1258,56 @@ const CheckoutModal = ({
 
                 {/* Minimalist Sub-Panels (Little Text, High Clarity) */}
 
-                {/* 1. BAKONG: Clean Minimal QR + Amount & Currency Toggle */}
+                {/* 1. BAKONG: Clean Currency & Summary Card (QR opens in popup on Confirm Order) */}
                 {selectedPaymentMethod === "bakong" && (
-                  <div className="py-4 px-4 bg-neutral-50 rounded-2xl border border-neutral-200/90 flex flex-col items-center justify-center gap-3 animate-fade-in">
-                    {/* Currency Toggle */}
-                    <div className="inline-flex items-center bg-white border border-neutral-200 p-0.5 rounded-xl shadow-2xs">
-                      <button
-                        type="button"
-                        onClick={() => handleCurrencyChange("USD")}
-                        className={`px-3.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-                          selectedCurrency === "USD"
-                            ? "bg-neutral-950 text-white shadow-xs"
-                            : "text-neutral-600 hover:text-black"
-                        }`}
-                      >
-                        $ USD
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleCurrencyChange("KHR")}
-                        className={`px-3.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-                          selectedCurrency === "KHR"
-                            ? "bg-red-600 text-white shadow-xs"
-                            : "text-neutral-600 hover:text-black"
-                        }`}
-                      >
-                        ៛ KHR
-                      </button>
-                    </div>
-
-                    {/* QR Code Box (Click to open enlarged Bakong QR Popup) */}
-                    <div
-                      onClick={() => {
-                        setPolling(true);
-                        setBakongModalOpen(true);
-                      }}
-                      className="p-3 bg-white rounded-2xl border border-neutral-200 hover:border-black shadow-sm hover:shadow-md flex items-center justify-center cursor-pointer transition-all group relative"
-                      title="Click to open Bakong QR Payment Popup"
-                    >
-                      {paymentSuccess ? (
-                        <div className="w-[160px] h-[160px] flex flex-col items-center justify-center bg-emerald-50 rounded-xl space-y-2 text-emerald-600">
-                          <CheckCircleOutlined className="text-4xl text-emerald-600 animate-bounce" />
-                          <span className="font-mono font-bold text-[10px] uppercase tracking-wider text-emerald-800 text-center">
-                            PAID & CONFIRMED
-                          </span>
-                        </div>
-                      ) : verifying ? (
-                        <div className="w-[160px] h-[160px] flex flex-col items-center justify-center bg-amber-50 rounded-xl space-y-2 text-amber-600">
-                          <SyncOutlined spin className="text-3xl text-amber-600" />
-                          <span className="font-mono font-bold text-[10px] uppercase tracking-wider text-amber-900 text-center px-2">
-                            Verifying...
-                          </span>
-                        </div>
-                      ) : (
-                        <QRCode
-                          value={khqrData?.qr_string || liveKhqr.qr_string}
-                          size={160}
-                          bordered={false}
-                        />
-                      )}
-                    </div>
-
-                    {/* Clean Amount */}
-                    <span className="text-xl sm:text-2xl font-serif font-black text-neutral-950 leading-none">
-                      {selectedCurrency === "KHR"
-                        ? `${khrAmount.toLocaleString()} ៛`
-                        : `$${totalAmount.toFixed(2)}`}
-                    </span>
-
-                    {/* Clean Checkout Status Indicator */}
-                    {paymentSuccess ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-mono font-bold text-emerald-700">
-                        <CheckCircleOutlined className="text-emerald-600" />
-                        <span>Payment Confirmed!</span>
-                      </span>
-                    ) : verifying ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-mono font-bold text-amber-800">
-                        <SyncOutlined spin className="text-amber-600" />
-                        <span>Verifying Payment...</span>
-                      </span>
-                    ) : bakongRateLimited ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-[10px] font-mono font-bold text-rose-700 text-center">
-                        <span>Bakong daily check limit reached — click Confirm Order</span>
-                      </span>
-                    ) : polling ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50/90 border border-emerald-200 text-[11px] font-mono font-bold text-emerald-700">
-                        <span className="relative flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
+                  <div className="p-4 bg-neutral-50 rounded-2xl border border-neutral-200/90 flex flex-col sm:flex-row items-center justify-between gap-3 animate-fade-in">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
+                        <QrcodeOutlined className="text-lg" />
+                      </div>
+                      <div>
+                        <span className="text-xs font-mono font-bold text-neutral-900 block">
+                          Bakong Dynamic KHQR Ready
                         </span>
-                        <span>Waiting for Bakong Payment...</span>
+                        <span className="text-[11px] font-mono text-neutral-500 block">
+                          QR popup will open when you click Confirm Order
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      {/* Currency Toggle */}
+                      <div className="inline-flex items-center bg-white border border-neutral-200 p-0.5 rounded-xl shadow-2xs">
+                        <button
+                          type="button"
+                          onClick={() => handleCurrencyChange("USD")}
+                          className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                            selectedCurrency === "USD"
+                              ? "bg-neutral-950 text-white shadow-xs"
+                              : "text-neutral-600 hover:text-black"
+                          }`}
+                        >
+                          $ USD
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCurrencyChange("KHR")}
+                          className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                            selectedCurrency === "KHR"
+                              ? "bg-red-600 text-white shadow-xs"
+                              : "text-neutral-600 hover:text-black"
+                          }`}
+                        >
+                          ៛ KHR
+                        </button>
+                      </div>
+
+                      <span className="text-base font-serif font-black text-neutral-950 whitespace-nowrap">
+                        {selectedCurrency === "KHR"
+                          ? `${khrAmount.toLocaleString()} ៛`
+                          : `$${totalAmount.toFixed(2)}`}
                       </span>
-                    ) : (
-                      <span className="text-[11px] font-mono text-neutral-500 flex items-center gap-1.5">
-                        <QrcodeOutlined className="text-red-600" />
-                        <span>Scan QR with any Bakong bank app</span>
-                      </span>
-                    )}
+                    </div>
                   </div>
                 )}
 
