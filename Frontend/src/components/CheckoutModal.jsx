@@ -1744,7 +1744,7 @@ const CheckoutModal = ({
         className="bakong-khqr-modal"
       >
         {/* Clean Luxury Bakong KHQR Header */}
-        <div className="px-6 pt-6 pb-4 bg-white border-b border-neutral-100 text-center relative">
+        <div className="px-11 pt-7 pb-4 bg-white border-b border-neutral-100 text-center relative">
           <button
             type="button"
             onClick={() => {
@@ -1752,7 +1752,7 @@ const CheckoutModal = ({
               setPolling(false);
             }}
             aria-label="Close Bakong KHQR Modal"
-            className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-900 text-neutral-900 hover:text-white border border-neutral-200 flex items-center justify-center transition-colors cursor-pointer"
+            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-900 text-neutral-900 hover:text-white border border-neutral-200 flex items-center justify-center transition-colors cursor-pointer z-10"
           >
             <CloseOutlined className="text-xs" />
           </button>
