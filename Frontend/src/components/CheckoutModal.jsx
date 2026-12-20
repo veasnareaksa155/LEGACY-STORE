@@ -1890,9 +1890,9 @@ const CheckoutModal = ({
 
           {/* Quick Actions (Tap to Pay + Save/Copy) */}
           <div className="flex flex-col gap-2 max-w-xs mx-auto w-full pt-1">
-            {khqrData?.deeplink && (
+            {(khqrData?.deeplink || khqrData?.bakong_scheme) && (
               <a
-                href={khqrData.deeplink}
+                href={khqrData.deeplink || khqrData.bakong_scheme}
                 className="flex items-center justify-center gap-2 py-3 px-4 bg-[#d91424] hover:bg-[#b80e1c] text-white font-mono font-black text-xs uppercase tracking-wider rounded-xl shadow-md transition-all active:scale-[0.98] cursor-pointer"
               >
                 <MobileOutlined className="text-sm" />

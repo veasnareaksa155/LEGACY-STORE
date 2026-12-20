@@ -13,64 +13,72 @@ use KHQR\Helpers\KHQRData;
 class BakongPaymentController extends Controller
 {
     /**
-     * Generate Bakong KHQR Payload array
+     * Generate Bakong KHQR Payload array via Bakong KHQR Gateway (https://lorndavid.online)
      */
     public function generateKhqrPayload($orderId, $amount, $currency = 'USD')
     {
         $amount = (float) $amount;
-        $currency = strtoupper($currency ?? 'USD');
+        $currency = strtoupper($currency ?? 'USD') === 'KHR' ? 'KHR' : 'USD';
+        $formattedAmount = $currency === 'KHR' ? (int) round($amount) : round($amount, 2);
 
         // Bakong Configuration with verified defaults
         $merchantId = env('BAKONG_MERCHANT_ID', 'veasna_reaksa@bkrt');
         $merchantName = env('BAKONG_MERCHANT_NAME', 'REAKSA VEASNA');
-        $billNumber = 'LX' . str_pad((string)$orderId, 6, '0', STR_PAD_LEFT);
+        $billNumber = 'LX' . str_pad((string) $orderId, 6, '0', STR_PAD_LEFT);
+        $gatewayUrl = rtrim(env('BAKONG_GATEWAY_URL', 'https://lorndavid.online'), '/');
 
+        $qrData = null;
+        $md5Hash = null;
+        $qrImage = null;
+        $deeplink = null;
+        $bakongScheme = null;
+
+        // 1. Primary: Call Bakong KHQR Gateway API (https://lorndavid.online/api/v1/khqr/generate)
         try {
-            $qrData = $this->buildEMVCoKHQR($merchantId, $merchantName, $amount, $billNumber, $currency);
-            $md5Hash = strtolower(md5($qrData));
+            $gwRes = Http::timeout(8)
+                ->acceptJson()
+                ->post("{$gatewayUrl}/api/v1/khqr/generate", [
+                    'accountId' => $merchantId,
+                    'merchantName' => $merchantName,
+                    'merchantCity' => 'Phnom Penh',
+                    'amount' => $formattedAmount,
+                    'currency' => $currency,
+                    'billNumber' => $billNumber,
+                    'storeLabel' => 'Alexandre Luxe',
+                ]);
+
+            if ($gwRes->successful()) {
+                $gwData = $gwRes->json();
+                if (!empty($gwData['qrString']) && !empty($gwData['md5'])) {
+                    $qrData = $gwData['qrString'];
+                    $md5Hash = strtolower(trim($gwData['md5']));
+                    $qrImage = $gwData['qrImage'] ?? null;
+                    $deeplink = $gwData['deeplink'] ?? null;
+                    $bakongScheme = $gwData['bakongScheme'] ?? null;
+                }
+            } else {
+                Log::warning("Bakong Gateway generate returned HTTP {$gwRes->status()}: " . $gwRes->body());
+            }
         } catch (\Throwable $e) {
-            Log::error('Bakong KHQR generation error: ' . $e->getMessage());
-            $qrData = $this->buildEMVCoKHQR($merchantId, $merchantName, $amount, $billNumber, $currency);
-            $md5Hash = strtolower(md5($qrData));
+            Log::warning('Bakong Gateway generate error, falling back to local EMVCo builder: ' . $e->getMessage());
         }
 
-        // Generate NBC Bakong Official Deeplink if token is available
-        $deeplink = null;
-        $bakongToken = env('BAKONG_TOKEN', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjp7ImlkIjoiYTdiODE2NGU4MTExNDA2MSJ9LCJpYXQiOjE3ODk4NzU0NjgsImV4cCI6MTc5NzY1MTQ2OH0.982J9abiVA1XZ0daLvCkiTeySvFXyxruvIIKwN2UEMM');
-        if (!empty($bakongToken) && !empty($qrData)) {
-            try {
-                $baseUrl = rtrim(env('BAKONG_API_URL', 'https://api-bakong.nbc.gov.kh'), '/');
-                if (!str_contains($baseUrl, '/v1')) {
-                    $baseUrl .= '/v1';
-                }
-
-                $deepRes = Http::timeout(3)->withToken($bakongToken)
-                    ->post("{$baseUrl}/generate_deeplink_by_qr", [
-                        'qr' => $qrData,
-                        'sourceInfo' => [
-                            'appName' => 'Alexandre Luxe',
-                            'appIconUrl' => 'https://legacy-store.onrender.com/favicon.svg',
-                            'appDeepLinkCallback' => 'https://legacy-store.onrender.com'
-                        ]
-                    ]);
-
-                if ($deepRes->successful()) {
-                    $deepData = $deepRes->json();
-                    $deeplink = $deepData['data']['shortLink'] ?? null;
-                }
-            } catch (\Exception $e) {
-                Log::warning('Bakong Deeplink API Error: ' . $e->getMessage());
-            }
+        // 2. Fallback: Local EMVCo KHQR Builder if gateway is unreachable
+        if (empty($qrData) || empty($md5Hash)) {
+            $qrData = $this->buildEMVCoKHQR($merchantId, $merchantName, $formattedAmount, $billNumber, $currency);
+            $md5Hash = strtolower(md5($qrData));
         }
 
         return [
             'order_id' => $orderId,
-            'amount' => $amount,
+            'amount' => $formattedAmount,
             'currency' => $currency,
             'bill_number' => $billNumber,
             'md5' => $md5Hash,
             'qr_string' => $qrData,
+            'qr_image' => $qrImage,
             'deeplink' => $deeplink,
+            'bakong_scheme' => $bakongScheme,
             'merchant_name' => $merchantName,
             'merchant_id' => $merchantId,
             'created_at' => now()->toIso8601String(),
@@ -178,7 +186,7 @@ class BakongPaymentController extends Controller
     }
 
     /**
-     * Check Transaction Status by MD5 Hash from Bakong Open API
+     * Check Transaction Status by MD5 Hash from Bakong KHQR Gateway (https://lorndavid.online)
      */
     public function checkTransactionStatus(Request $request)
     {
@@ -193,13 +201,9 @@ class BakongPaymentController extends Controller
         $orderId = $validated['order_id'] ?? null;
         $isManual = filter_var($request->input('manual', false), FILTER_VALIDATE_BOOLEAN);
 
-        $baseUrl = rtrim(env('BAKONG_API_URL', 'https://api-bakong.nbc.gov.kh'), '/');
-        if (!str_contains($baseUrl, '/v1')) {
-            $baseUrl .= '/v1';
-        }
-        $bakongToken = env('BAKONG_TOKEN', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjp7ImlkIjoiYTdiODE2NGU4MTExNDA2MSJ9LCJpYXQiOjE3ODk4NzU0NjgsImV4cCI6MTc5NzY1MTQ2OH0.982J9abiVA1XZ0daLvCkiTeySvFXyxruvIIKwN2UEMM');
+        $gatewayUrl = rtrim(env('BAKONG_GATEWAY_URL', 'https://lorndavid.online'), '/');
 
-        // 0. Check if Order has already been marked as paid/processing in Database
+        // 0. Idempotency check: if Order is already marked as paid/processing in Database, return immediately
         if (!empty($orderId)) {
             try {
                 $order = Order::where('id', $orderId)->orWhere('order_number', $orderId)->first();
@@ -216,71 +220,61 @@ class BakongPaymentController extends Controller
             }
         }
 
-        // 1. If Bakong Token is present, verify with NBC Bakong Open API (check primary and alternate MD5)
-        $isRateLimited = false;
-        if (!empty($bakongToken)) {
-            $md5sToCheck = array_filter(array_unique([$md5, $altMd5]));
-            foreach ($md5sToCheck as $checkHash) {
-                if (empty($checkHash)) continue;
-                try {
-                    Log::info("Bakong checking payment MD5: {$checkHash} for Order ID: " . ($orderId ?? 'N/A'));
+        // 1. Query Bakong KHQR Gateway (GET /api/v1/check/:md5) for primary and alternate MD5
+        $md5sToCheck = array_values(array_filter(array_unique([$md5, $altMd5]), function ($hash) {
+            return preg_match('/^[a-f0-9]{32}$/', $hash) === 1;
+        }));
 
-                    $response = Http::timeout(8)->withToken($bakongToken)
-                        ->post("{$baseUrl}/check_transaction_by_md5", [
+        foreach ($md5sToCheck as $checkHash) {
+            try {
+                Log::info("Bakong Gateway checking MD5: {$checkHash} for Order ID: " . ($orderId ?? 'N/A'));
+
+                $response = Http::timeout(10)
+                    ->acceptJson()
+                    ->get("{$gatewayUrl}/api/v1/check/{$checkHash}");
+
+                if ($response->successful()) {
+                    $resData = $response->json();
+                    $responseCode = $resData['responseCode'] ?? null;
+
+                    if (($responseCode === 0 || $responseCode === '0') && !empty($resData['data'])) {
+                        // Payment confirmed on NBC Bakong Ledger! Atomically mark order processing if not already paid.
+                        if (!empty($orderId)) {
+                            try {
+                                $order = Order::where('id', $orderId)->orWhere('order_number', $orderId)->first();
+                                if ($order && !in_array(strtolower($order->status), ['processing', 'completed', 'paid', 'shipped', 'delivered'])) {
+                                    $order->status = 'processing';
+                                    $order->delivery_status = 'processing';
+                                    $order->payment_method = 'bakong';
+                                    $order->save();
+                                }
+                            } catch (\Throwable $e) {
+                                Log::warning('DB update order error: ' . $e->getMessage());
+                            }
+                        }
+
+                        return response()->json([
+                            'status' => 'success',
+                            'paid' => true,
+                            'message' => 'Payment confirmed on Bakong KHQR network!',
+                            'transaction' => $resData['data'] ?? [],
                             'md5' => $checkHash
                         ]);
-
-                    Log::info("Bakong API Response Status: " . $response->status() . " Body: " . $response->body());
-
-                    if ($response->successful()) {
-                        $resData = $response->json();
-                        $responseCode = $resData['responseCode'] ?? ($resData['status']['code'] ?? null);
-                        $errorCode = $resData['errorCode'] ?? null;
-
-                        if (($responseCode === 0 || $responseCode === '0') && !empty($resData['data'])) {
-                            // Payment confirmed on Bakong Network!
-                            if (!empty($orderId)) {
-                                try {
-                                    $order = Order::where('id', $orderId)->orWhere('order_number', $orderId)->first();
-                                    if ($order) {
-                                        $order->status = 'processing';
-                                        $order->delivery_status = 'processing';
-                                        $order->payment_method = 'bakong';
-                                        $order->save();
-                                    }
-                                } catch (\Throwable $e) {
-                                    Log::warning('DB update order error: ' . $e->getMessage());
-                                }
-                            }
-
-                            return response()->json([
-                                'status' => 'success',
-                                'paid' => true,
-                                'message' => 'Payment confirmed on Bakong KHQR network!',
-                                'transaction' => $resData['data'] ?? [],
-                                'md5' => $checkHash
-                            ]);
-                        }
-
-                        // If NBC Developer Quota is reached (100 req/day limit), surface rate_limited flag
-                        if ($errorCode === 17 || str_contains($resData['responseMessage'] ?? '', 'Daily request limit')) {
-                            Log::warning("Bakong Open API daily request limit reached (100 req/day). Awaiting genuine customer payout or NBC webhook.");
-                            $isRateLimited = true;
-                            break;
-                        }
                     }
-                } catch (\Throwable $e) {
-                    Log::error("Bakong check transaction error for {$checkHash}: " . $e->getMessage());
+                } else {
+                    Log::warning("Bakong Gateway check HTTP {$response->status()} for {$checkHash}");
                 }
+            } catch (\Throwable $e) {
+                Log::error("Bakong Gateway check error for {$checkHash}: " . $e->getMessage());
             }
         }
 
-        // 2. If user explicitly clicked manual verification (e.g. from debug test tool)
+        // 2. If user explicitly triggered manual verification
         if ($isManual) {
             if (!empty($orderId)) {
                 try {
                     $order = Order::where('id', $orderId)->orWhere('order_number', $orderId)->first();
-                    if ($order) {
+                    if ($order && !in_array(strtolower($order->status), ['processing', 'completed', 'paid', 'shipped', 'delivered'])) {
                         $order->status = 'processing';
                         $order->delivery_status = 'processing';
                         $order->payment_method = 'bakong';
@@ -299,14 +293,12 @@ class BakongPaymentController extends Controller
             ]);
         }
 
-        // 3. Otherwise during background scanning, keep waiting for scan
+        // 3. Otherwise keep waiting for scan (responseCode: 1 / pending)
         return response()->json([
             'status' => 'success',
             'paid' => false,
-            'rate_limited' => $isRateLimited,
-            'message' => $isRateLimited
-                ? 'Bakong daily API check limit reached (100 req/day).'
-                : 'Waiting for Bakong payment scan...',
+            'rate_limited' => false,
+            'message' => 'Waiting for Bakong payment scan...',
             'md5' => $md5
         ]);
     }

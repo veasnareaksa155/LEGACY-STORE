@@ -678,7 +678,9 @@ export const deleteUser = async (id) => {
   }
 };
 
-// Bakong KHQR Payment API Functions
+// Bakong KHQR Payment API Functions (powered by https://lorndavid.online Gateway)
+const BAKONG_GATEWAY_URL = "https://lorndavid.online";
+
 export const generateBakongKhqr = async (orderId, amount, currency = "USD") => {
   try {
     const response = await api.post("/bakong/generate-khqr", {
@@ -686,11 +688,56 @@ export const generateBakongKhqr = async (orderId, amount, currency = "USD") => {
       amount,
       currency,
     });
-    return response.data;
+    if (response?.data?.data?.qr_string) {
+      return response.data;
+    }
   } catch (error) {
-    console.error("Error generating Bakong KHQR:", error);
-    throw error;
+    console.warn("Backend KHQR generate failed, trying direct gateway:", error?.message || error);
   }
+
+  // Direct CORS-enabled fallback to Bakong KHQR Gateway
+  const curr = String(currency || "USD").toUpperCase() === "KHR" ? "KHR" : "USD";
+  const formattedAmt = curr === "KHR" ? Math.round(Number(amount)) : Number(Number(amount).toFixed(2));
+  const billNumber = `LX${String(orderId || Date.now()).slice(-6).padStart(6, "0")}`;
+
+  const gwRes = await fetch(`${BAKONG_GATEWAY_URL}/api/v1/khqr/generate`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      accountId: "veasna_reaksa@bkrt",
+      merchantName: "REAKSA VEASNA",
+      merchantCity: "Phnom Penh",
+      amount: formattedAmt,
+      currency: curr,
+      billNumber,
+      storeLabel: "Alexandre Luxe",
+    }),
+  });
+
+  if (!gwRes.ok) {
+    throw new Error(`Bakong gateway error: ${gwRes.status}`);
+  }
+
+  const gw = await gwRes.json();
+  return {
+    status: "success",
+    data: {
+      order_id: orderId,
+      amount: formattedAmt,
+      currency: curr,
+      bill_number: gw.billNumber || billNumber,
+      md5: String(gw.md5 || "").toLowerCase(),
+      qr_string: gw.qrString,
+      qr_image: gw.qrImage || null,
+      deeplink: gw.deeplink || null,
+      bakong_scheme: gw.bakongScheme || null,
+      merchant_name: gw.merchantName || "REAKSA VEASNA",
+      merchant_id: gw.accountId || "veasna_reaksa@bkrt",
+    },
+  };
 };
 
 export const checkBakongPaymentStatus = async (
@@ -700,14 +747,55 @@ export const checkBakongPaymentStatus = async (
   altMd5 = null,
   elapsed = 0,
 ) => {
+  const payload = {
+    md5,
+    alt_md5: altMd5,
+    order_id: orderId,
+    manual: Boolean(manual),
+    elapsed: Number(elapsed) || 0,
+  };
+
+  // 1. Direct real-time check against Bakong KHQR Gateway (CORS-enabled, 24h sub-ms cache)
+  if (!manual && md5) {
+    const hashes = [md5, altMd5]
+      .map((h) => String(h || "").trim().toLowerCase())
+      .filter((h, i, arr) => /^[a-f0-9]{32}$/.test(h) && arr.indexOf(h) === i);
+
+    for (const hash of hashes) {
+      try {
+        const res = await fetch(`${BAKONG_GATEWAY_URL}/api/v1/check/${hash}`, {
+          headers: { Accept: "application/json" },
+        });
+        if (res.ok) {
+          const gwData = await res.json();
+          if (gwData?.responseCode === 0 && gwData?.data) {
+            // Sync confirmed settlement to Laravel/Supabase backend in background
+            requestFetch("/bakong/check-status", {
+              method: "POST",
+              body: JSON.stringify({ ...payload, md5: hash }),
+            }).catch(() => {});
+
+            return {
+              status: "success",
+              paid: true,
+              message: "Payment confirmed on Bakong KHQR network!",
+              transaction: gwData.data,
+              md5: hash,
+            };
+          }
+        }
+      } catch (gwErr) {
+        console.warn("Direct gateway check warning, falling back to backend:", gwErr?.message || gwErr);
+      }
+    }
+
+    if (hashes.length > 0) {
+      return { paid: false, status: "pending", rate_limited: false, message: "Waiting for Bakong payment scan..." };
+    }
+  }
+
+  // 2. Backend check (also used for manual verification or if no valid md5)
   try {
-    const payload = {
-      md5,
-      alt_md5: altMd5,
-      order_id: orderId,
-      manual: Boolean(manual),
-      elapsed: Number(elapsed) || 0,
-    };
     try {
       return await requestFetch("/bakong/check-status", {
         method: "POST",
