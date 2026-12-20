@@ -2673,10 +2673,6 @@ const AdminDashboardPage = ({
             <span className="text-xs font-extrabold font-serif uppercase tracking-widest text-neutral-900 flex items-center gap-2">
               <span>{activeTab.toUpperCase()} CONTROL PANEL</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              API ONLINE
-            </span>
           </div>
 
           <div className="flex items-center space-x-3">
