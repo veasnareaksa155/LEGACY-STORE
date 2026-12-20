@@ -1285,19 +1285,6 @@ const HomePage = ({
         className="relative overflow-hidden py-16 sm:py-20 scroll-reveal bg-white border-t border-b border-neutral-200"
         id="products-section"
       >
-        {/* Originkit Ribbon Glow WebGL Animated Backdrop (Light Mode) */}
-        <div className="absolute inset-0 z-0 opacity-25 pointer-events-none">
-          <RibbonGlow
-            background="#FFFFFF"
-            color1="#F59E0B"
-            color2="#CBD5E1"
-            speed={35}
-            size={110}
-            angle={-180}
-            reach={300}
-          />
-        </div>
-
         {/* Content Container */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-8 sm:mb-10">
