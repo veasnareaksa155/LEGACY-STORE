@@ -7,6 +7,7 @@ import {
   EnvironmentOutlined,
   SendOutlined,
 } from "@ant-design/icons";
+import { sendContactMessage } from "../services/api";
 
 const ContactModal = ({ open, onClose }) => {
   const [formData, setFormData] = useState({
@@ -17,7 +18,7 @@ const ContactModal = ({ open, onClose }) => {
   });
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) {
       notification.warning({
@@ -29,18 +30,32 @@ const ContactModal = ({ open, onClose }) => {
     }
 
     setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
+    try {
+      await sendContactMessage({
+        name: formData.name,
+        email: formData.email,
+        topic: formData.subject || "general",
+        message: formData.message,
+      });
+      localStorage.setItem("legacy_contact_email", formData.email.trim().toLowerCase());
       setFormData({ name: "", email: "", subject: "", message: "" });
       onClose();
       notification.success({
         message: "MESSAGE SENT",
         description:
-          "Thank you for contacting Alexandre Luxe. Our VIP Concierge will respond within 24 hours.",
+          "Your message has been delivered to our concierge team. We will reply shortly.",
         placement: "bottomRight",
         duration: 3,
       });
-    }, 800);
+    } catch (err) {
+      notification.error({
+        message: "SEND FAILED",
+        description: "Could not send your message. Please try again.",
+        placement: "bottomRight",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (

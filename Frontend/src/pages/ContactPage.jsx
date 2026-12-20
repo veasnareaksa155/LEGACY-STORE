@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Input, Button, Select, notification, Tooltip } from "antd";
 import {
   MailOutlined,
@@ -18,15 +18,33 @@ import {
   TrophyOutlined,
 } from "@ant-design/icons";
 import HoverFaqAccordion from "../components/HoverFaqAccordion";
+import { sendContactMessage, fetchUserContactThread } from "../services/api";
 
 const ContactPage = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
+  const getInitialUserInfo = () => {
+    try {
+      const savedUser = JSON.parse(
+        localStorage.getItem("user") || localStorage.getItem("legacy_user") || "null",
+      );
+      const savedEmail =
+        localStorage.getItem("legacy_contact_email") || savedUser?.email || "";
+      const savedName =
+        localStorage.getItem("legacy_contact_name") || savedUser?.name || "";
+      return { email: savedEmail, name: savedName };
+    } catch {
+      return { email: "", name: "" };
+    }
+  };
+
+  const initialInfo = getInitialUserInfo();
+
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
+    name: initialInfo.name,
+    email: initialInfo.email,
     phone: "",
     topic: "sizing",
     message: "",
@@ -34,6 +52,35 @@ const ContactPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
+
+  // Direct Live Chat Thread State
+  const [chatEmail, setChatEmail] = useState(initialInfo.email);
+  const [chatName, setChatName] = useState(initialInfo.name);
+  const [chatMessages, setChatMessages] = useState([]);
+  const [chatReply, setChatReply] = useState("");
+  const [sendingReply, setSendingReply] = useState(false);
+  const chatBottomRef = useRef(null);
+
+  useEffect(() => {
+    if (!chatEmail) return;
+    let active = true;
+    const loadThread = async () => {
+      const rows = await fetchUserContactThread(chatEmail);
+      if (active) setChatMessages(rows);
+    };
+    loadThread();
+    const timer = setInterval(loadThread, 5000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [chatEmail]);
+
+  useEffect(() => {
+    if (chatMessages.length > 0) {
+      chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [chatMessages.length]);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText("concierge@alexandreluxe.com");
@@ -47,7 +94,7 @@ const ContactPage = () => {
     setTimeout(() => setCopiedPhone(false), 2000);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
       notification.warning({
@@ -59,31 +106,69 @@ const ContactPage = () => {
     }
 
     setSubmitting(true);
+    const cleanEmail = formData.email.trim().toLowerCase();
+    const cleanName = formData.name.trim();
 
-    // Save inquiry to localStorage for record persistence
     try {
-      const existing = JSON.parse(localStorage.getItem("legacy_contact_inquiries") || "[]");
-      existing.unshift({
-        ...formData,
-        id: Date.now(),
-        submitted_at: new Date().toISOString(),
+      const res = await sendContactMessage({
+        name: cleanName,
+        email: cleanEmail,
+        phone: formData.phone.trim() || null,
+        topic: formData.topic,
+        message: formData.message.trim(),
       });
-      localStorage.setItem("legacy_contact_inquiries", JSON.stringify(existing.slice(0, 50)));
-    } catch (err) {
-      console.warn("Could not save inquiry to local storage:", err);
-    }
 
-    setTimeout(() => {
-      setSubmitting(false);
-      setFormData({ name: "", email: "", phone: "", topic: "sizing", message: "" });
+      localStorage.setItem("legacy_contact_email", cleanEmail);
+      localStorage.setItem("legacy_contact_name", cleanName);
+      setChatEmail(cleanEmail);
+      setChatName(cleanName);
+      if (res?.data) {
+        setChatMessages((prev) => [...prev, res.data]);
+      }
+
+      setFormData((prev) => ({ ...prev, message: "" }));
       notification.success({
-        message: "INQUIRY DISPATCHED",
+        message: "MESSAGE DELIVERED",
         description:
-          "Thank you for reaching out to Alexandre Luxe. A dedicated Paris VIP Concierge will respond to your email within 24 hours.",
+          "Your message was sent to our Admin team. You can continue chatting live below.",
         placement: "bottomRight",
         duration: 4,
       });
-    }, 800);
+    } catch (err) {
+      notification.error({
+        message: "SEND FAILED",
+        description: "Could not send message. Please check your connection and try again.",
+        placement: "bottomRight",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSendChatReply = async (e) => {
+    e.preventDefault();
+    if (!chatReply.trim() || !chatEmail) return;
+    setSendingReply(true);
+    try {
+      const res = await sendContactMessage({
+        name: chatName || "Client",
+        email: chatEmail,
+        topic: "chat",
+        message: chatReply.trim(),
+      });
+      if (res?.data) {
+        setChatMessages((prev) => [...prev, res.data]);
+      }
+      setChatReply("");
+    } catch {
+      notification.error({
+        message: "CHAT ERROR",
+        description: "Could not send reply. Please try again.",
+        placement: "bottomRight",
+      });
+    } finally {
+      setSendingReply(false);
+    }
   };
 
   return (
@@ -378,6 +463,84 @@ const ContactPage = () => {
             </form>
           </div>
         </div>
+
+        {/* Direct Live Chat Thread with Admin Concierge */}
+        {chatEmail && chatMessages.length > 0 && (
+          <div className="bg-white rounded-3xl border border-neutral-200/90 shadow-lg p-6 sm:p-8 mb-14">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-neutral-200">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-neutral-950 text-amber-400 flex items-center justify-center shrink-0">
+                  <MessageOutlined />
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg font-extrabold font-serif uppercase tracking-tight text-neutral-900 m-0">
+                    DIRECT CONCIERGE CHAT
+                  </h3>
+                  <p className="text-[11px] font-mono text-neutral-500 m-0">
+                    Live thread for <span className="font-bold text-neutral-800">{chatEmail}</span> • Updates automatically
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start sm:self-auto">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                Live Support Connected
+              </span>
+            </div>
+
+            <div className="my-5 max-h-80 overflow-y-auto space-y-3 pr-1">
+              {chatMessages.map((msg) => {
+                const isAdmin = msg.sender_role === "admin";
+                return (
+                  <div
+                    key={msg.id}
+                    className={`flex flex-col ${isAdmin ? "items-start" : "items-end"}`}
+                  >
+                    <div
+                      className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
+                        isAdmin
+                          ? "bg-neutral-100 text-neutral-900 border border-neutral-200 rounded-tl-xs"
+                          : "bg-neutral-950 text-white rounded-tr-xs"
+                      }`}
+                    >
+                      <div className="text-[10px] font-mono font-bold uppercase tracking-wider mb-1 opacity-70">
+                        {isAdmin ? msg.sender_name || "Admin Concierge" : "You"}
+                      </div>
+                      <div className="whitespace-pre-wrap break-words">{msg.message}</div>
+                    </div>
+                    <span className="text-[10px] font-mono text-neutral-400 mt-1 px-1">
+                      {msg.created_at
+                        ? new Date(msg.created_at).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : ""}
+                    </span>
+                  </div>
+                );
+              })}
+              <div ref={chatBottomRef} />
+            </div>
+
+            <form onSubmit={handleSendChatReply} className="flex items-center gap-2.5 pt-3 border-t border-neutral-100">
+              <Input
+                size="large"
+                placeholder="Write a direct message to our concierge team..."
+                value={chatReply}
+                onChange={(e) => setChatReply(e.target.value)}
+                className="rounded-xl text-sm border-neutral-300"
+              />
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={sendingReply}
+                icon={<SendOutlined />}
+                className="!bg-neutral-950 hover:!bg-black text-white font-bold text-xs uppercase rounded-xl h-10 px-5 border-none"
+              >
+                Send
+              </Button>
+            </form>
+          </div>
+        )}
 
         {/* 3. Luxury Reassurance Pillars Banner */}
         <div className="bg-white rounded-2xl border border-neutral-200/90 shadow-sm p-6 sm:p-8 mb-16">

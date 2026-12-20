@@ -67,6 +67,8 @@ import {
   PrinterOutlined,
   FileTextOutlined,
   CalendarOutlined,
+  SendOutlined,
+  MessageOutlined,
 } from "@ant-design/icons";
 import {
   getSiteContent,
@@ -92,6 +94,9 @@ import {
   fetchPromotions,
   createPromotion,
   deletePromotion,
+  fetchAdminContactConversations,
+  sendAdminContactReply,
+  markContactConversationRead,
 } from "../services/api";
 import {
   uploadToCloudinary,
@@ -342,6 +347,41 @@ const AdminDashboardPage = ({
   // Users Search & Filter States
   const [userSearchTerm, setUserSearchTerm] = useState("");
   const [userRoleFilter, setUserRoleFilter] = useState("all");
+
+  // Direct Client Messages & Live Chat States
+  const [contactConversations, setContactConversations] = useState([]);
+  const [selectedConversationKey, setSelectedConversationKey] = useState(null);
+  const [adminChatInput, setAdminChatInput] = useState("");
+  const [sendingAdminReply, setSendingAdminReply] = useState(false);
+  const [messageSearchTerm, setMessageSearchTerm] = useState("");
+  const prevUnreadMsgsRef = useRef(0);
+
+  const loadContactConversations = async (notifyNew = false) => {
+    const list = await fetchAdminContactConversations();
+    setContactConversations(list);
+    if (!selectedConversationKey && list.length > 0) {
+      setSelectedConversationKey(list[0].conversation_key);
+    }
+    const totalUnread = list.reduce((sum, c) => sum + (c.unread_count || 0), 0);
+    if (notifyNew && totalUnread > prevUnreadMsgsRef.current) {
+      const latest = list.find((c) => (c.unread_count || 0) > 0);
+      if (latest) {
+        notification.info({
+          message: `NEW CLIENT MESSAGE — ${latest.customer_name}`,
+          description: latest.last_message,
+          placement: "bottomRight",
+          duration: 4,
+        });
+      }
+    }
+    prevUnreadMsgsRef.current = totalUnread;
+  };
+
+  useEffect(() => {
+    loadContactConversations(false);
+    const timer = setInterval(() => loadContactConversations(true), 6000);
+    return () => clearInterval(timer);
+  }, []);
 
   // Product Modal State (Create / Edit)
   const [productModalOpen, setProductModalOpen] = useState(false);
@@ -2545,6 +2585,33 @@ const AdminDashboardPage = ({
             </button>
 
             <button
+              onClick={() => setActiveTab("messages")}
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+                activeTab === "messages"
+                  ? "bg-white text-neutral-950 shadow-sm"
+                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
+              }`}
+            >
+              <div className="flex items-center space-x-3.5">
+                <MessageOutlined style={{ fontSize: "16px" }} />
+                <span>MESSAGES</span>
+              </div>
+              <Badge
+                count={contactConversations.reduce(
+                  (sum, c) => sum + (c.unread_count || 0),
+                  0,
+                )}
+                showZero={false}
+                style={{
+                  backgroundColor: "#d97706",
+                  color: "#ffffff",
+                  fontWeight: "bold",
+                  boxShadow: "none",
+                }}
+              />
+            </button>
+
+            <button
               onClick={() => setActiveTab("drivers")}
               className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "drivers"
@@ -3723,6 +3790,284 @@ const AdminDashboardPage = ({
               </div>
             </div>
           )}
+
+          {/* TAB 6.5: DIRECT CLIENT MESSAGES & LIVE CHAT */}
+          {activeTab === "messages" && (() => {
+            const filteredConversations = contactConversations.filter((c) => {
+              const q = messageSearchTerm.trim().toLowerCase();
+              if (!q) return true;
+              return (
+                String(c.customer_name || "").toLowerCase().includes(q) ||
+                String(c.customer_email || "").toLowerCase().includes(q) ||
+                String(c.last_message || "").toLowerCase().includes(q)
+              );
+            });
+
+            const activeConv =
+              filteredConversations.find(
+                (c) => c.conversation_key === selectedConversationKey,
+              ) ||
+              contactConversations.find(
+                (c) => c.conversation_key === selectedConversationKey,
+              ) ||
+              filteredConversations[0] ||
+              null;
+
+            const handleSelectConversation = async (conv) => {
+              setSelectedConversationKey(conv.conversation_key);
+              if (conv.unread_count > 0) {
+                await markContactConversationRead(conv.conversation_key);
+                setContactConversations((prev) =>
+                  prev.map((item) =>
+                    item.conversation_key === conv.conversation_key
+                      ? { ...item, unread_count: 0 }
+                      : item,
+                  ),
+                );
+              }
+            };
+
+            const handleAdminSendReply = async (e) => {
+              e.preventDefault();
+              if (!adminChatInput.trim() || !activeConv) return;
+              setSendingAdminReply(true);
+              try {
+                const res = await sendAdminContactReply(
+                  activeConv.conversation_key,
+                  adminChatInput.trim(),
+                );
+                const newMsg = res?.data || {
+                  id: Date.now(),
+                  conversation_key: activeConv.conversation_key,
+                  sender_role: "admin",
+                  sender_name: "Maison Legacy Concierge",
+                  message: adminChatInput.trim(),
+                  created_at: new Date().toISOString(),
+                };
+                setContactConversations((prev) =>
+                  prev.map((c) =>
+                    c.conversation_key === activeConv.conversation_key
+                      ? {
+                          ...c,
+                          unread_count: 0,
+                          last_message: newMsg.message,
+                          last_sender: "admin",
+                          updated_at: newMsg.created_at,
+                          messages: [...(c.messages || []), newMsg],
+                        }
+                      : c,
+                  ),
+                );
+                setAdminChatInput("");
+              } catch {
+                notification.error({
+                  message: "REPLY FAILED",
+                  description: "Could not send reply to client.",
+                  placement: "bottomRight",
+                });
+              } finally {
+                setSendingAdminReply(false);
+              }
+            };
+
+            return (
+              <div className="space-y-4">
+                <div className="bg-white p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-xl font-black font-serif uppercase tracking-tight text-neutral-900 m-0">
+                      CLIENT MESSAGES & DIRECT CHAT
+                    </h2>
+                    <p className="text-xs text-neutral-500 font-light mt-1 mb-0">
+                      View incoming customer contact inquiries and reply directly in real time.
+                    </p>
+                  </div>
+                  <Button
+                    icon={<ReloadOutlined />}
+                    onClick={() => loadContactConversations(false)}
+                    className="rounded-xl font-bold text-xs uppercase border-neutral-300 text-neutral-800 hover:text-black hover:border-black h-9 px-4"
+                  >
+                    Refresh Inbox
+                  </Button>
+                </div>
+
+                <div className="bg-white rounded-2xl border border-neutral-200 shadow-2xs overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[540px]">
+                  {/* Left: Conversations List */}
+                  <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-neutral-200 flex flex-col">
+                    <div className="p-3.5 border-b border-neutral-100">
+                      <Input
+                        prefix={<SearchOutlined className="text-neutral-400" />}
+                        placeholder="Search client name or email..."
+                        value={messageSearchTerm}
+                        onChange={(e) => setMessageSearchTerm(e.target.value)}
+                        className="rounded-xl text-xs"
+                        allowClear
+                      />
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto divide-y divide-neutral-100 max-h-[480px]">
+                      {filteredConversations.length === 0 ? (
+                        <div className="p-8 text-center text-xs font-mono text-neutral-400">
+                          No client messages yet.
+                        </div>
+                      ) : (
+                        filteredConversations.map((conv) => {
+                          const isSelected =
+                            activeConv?.conversation_key === conv.conversation_key;
+                          return (
+                            <button
+                              key={conv.conversation_key}
+                              type="button"
+                              onClick={() => handleSelectConversation(conv)}
+                              className={`w-full text-left p-4 transition-colors cursor-pointer flex items-start justify-between gap-3 ${
+                                isSelected
+                                  ? "bg-neutral-950 text-white"
+                                  : "hover:bg-neutral-50 text-neutral-900"
+                              }`}
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-bold text-xs truncate">
+                                    {conv.customer_name}
+                                  </span>
+                                  {conv.unread_count > 0 && (
+                                    <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-black text-[9px] font-mono font-black">
+                                      {conv.unread_count}
+                                    </span>
+                                  )}
+                                </div>
+                                <div
+                                  className={`text-[10px] font-mono truncate mt-0.5 ${
+                                    isSelected ? "text-neutral-400" : "text-neutral-500"
+                                  }`}
+                                >
+                                  {conv.customer_email}
+                                </div>
+                                <div
+                                  className={`text-xs truncate mt-1.5 ${
+                                    isSelected ? "text-neutral-200" : "text-neutral-600"
+                                  }`}
+                                >
+                                  {conv.last_sender === "admin" ? "You: " : ""}
+                                  {conv.last_message}
+                                </div>
+                              </div>
+                              <span
+                                className={`text-[10px] font-mono shrink-0 ${
+                                  isSelected ? "text-neutral-400" : "text-neutral-400"
+                                }`}
+                              >
+                                {conv.updated_at
+                                  ? new Date(conv.updated_at).toLocaleTimeString([], {
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })
+                                  : ""}
+                              </span>
+                            </button>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right: Active Chat Thread */}
+                  <div className="lg:col-span-8 flex flex-col bg-neutral-50/40">
+                    {!activeConv ? (
+                      <div className="flex-1 flex flex-col items-center justify-center p-10 text-center text-neutral-400">
+                        <MessageOutlined className="text-3xl mb-2" />
+                        <span className="text-xs font-mono">
+                          Select a client conversation to start chatting.
+                        </span>
+                      </div>
+                    ) : (
+                      <>
+                        {/* Chat Header */}
+                        <div className="p-4 sm:px-6 bg-white border-b border-neutral-200 flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <div className="font-serif font-bold text-sm uppercase tracking-wider text-neutral-950">
+                              {activeConv.customer_name}
+                            </div>
+                            <div className="text-[11px] font-mono text-neutral-500">
+                              {activeConv.customer_email}
+                              {activeConv.phone ? ` • ${activeConv.phone}` : ""}
+                            </div>
+                          </div>
+                          {activeConv.topic && (
+                            <Tag className="font-mono text-[10px] uppercase m-0">
+                              {activeConv.topic}
+                            </Tag>
+                          )}
+                        </div>
+
+                        {/* Chat Messages */}
+                        <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-3 max-h-[380px]">
+                          {(activeConv.messages || []).map((m) => {
+                            const isAdmin = m.sender_role === "admin";
+                            return (
+                              <div
+                                key={m.id}
+                                className={`flex flex-col ${
+                                  isAdmin ? "items-end" : "items-start"
+                                }`}
+                              >
+                                <div
+                                  className={`max-w-[78%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
+                                    isAdmin
+                                      ? "bg-neutral-950 text-white rounded-tr-xs"
+                                      : "bg-white text-neutral-900 border border-neutral-200 rounded-tl-xs shadow-2xs"
+                                  }`}
+                                >
+                                  <div className="text-[10px] font-mono font-bold uppercase tracking-wider opacity-65 mb-1">
+                                    {isAdmin ? "Admin (You)" : activeConv.customer_name}
+                                  </div>
+                                  <div className="whitespace-pre-wrap break-words">
+                                    {m.message}
+                                  </div>
+                                </div>
+                                <span className="text-[10px] font-mono text-neutral-400 mt-1 px-1">
+                                  {m.created_at
+                                    ? new Date(m.created_at).toLocaleString([], {
+                                        month: "short",
+                                        day: "numeric",
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                      })
+                                    : ""}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* Reply Input */}
+                        <form
+                          onSubmit={handleAdminSendReply}
+                          className="p-4 bg-white border-t border-neutral-200 flex items-center gap-2.5"
+                        >
+                          <Input
+                            size="large"
+                            placeholder={`Reply directly to ${activeConv.customer_name}...`}
+                            value={adminChatInput}
+                            onChange={(e) => setAdminChatInput(e.target.value)}
+                            className="rounded-xl text-sm border-neutral-300"
+                          />
+                          <Button
+                            type="primary"
+                            htmlType="submit"
+                            loading={sendingAdminReply}
+                            icon={<SendOutlined />}
+                            className="!bg-neutral-950 hover:!bg-black text-white font-bold text-xs uppercase rounded-xl h-10 px-5 border-none"
+                          >
+                            Send Reply
+                          </Button>
+                        </form>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* TAB 7: ANALYTICS & REPORTS */}
           {activeTab === "analytics" && (() => {

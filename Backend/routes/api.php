@@ -8,6 +8,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\BakongPaymentController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\PromotionController;
+use App\Http\Controllers\ContactController;
 
 /*
 |--------------------------------------------------------------------------
@@ -65,3 +66,10 @@ Route::post('/promotions', [PromotionController::class, 'store']);
 Route::put('/promotions/{id}', [PromotionController::class, 'update']);
 Route::delete('/promotions/{id}', [PromotionController::class, 'destroy']);
 Route::post('/promotions/validate', [PromotionController::class, 'validateCode']);
+
+// Contact & Direct Client-Admin Chat Routes
+Route::post('/contact/messages', [ContactController::class, 'store']);
+Route::get('/contact/messages', [ContactController::class, 'userThread']);
+Route::get('/admin/contact/conversations', [ContactController::class, 'adminConversations']);
+Route::post('/admin/contact/reply', [ContactController::class, 'adminReply']);
+Route::patch('/admin/contact/conversations/{key}/read', [ContactController::class, 'markRead']);

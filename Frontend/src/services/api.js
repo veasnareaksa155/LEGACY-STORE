@@ -889,4 +889,69 @@ export const validatePromoCode = async (code) => {
   }
 };
 
+// ============================================================================
+// CONTACT & DIRECT CLIENT-ADMIN CHAT API
+// ============================================================================
+export const sendContactMessage = async (payload) => {
+  try {
+    return await requestFetch("/contact/messages", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    const response = await api.post("/contact/messages", payload);
+    return response.data;
+  }
+};
+
+export const fetchUserContactThread = async (email) => {
+  if (!email) return [];
+  try {
+    const data = await requestFetch(
+      `/contact/messages?email=${encodeURIComponent(email.trim().toLowerCase())}`,
+    );
+    return Array.isArray(data?.data) ? data.data : [];
+  } catch (error) {
+    return [];
+  }
+};
+
+export const fetchAdminContactConversations = async () => {
+  try {
+    const data = await requestFetch("/admin/contact/conversations");
+    return Array.isArray(data?.data) ? data.data : [];
+  } catch (error) {
+    try {
+      const response = await api.get("/admin/contact/conversations");
+      return Array.isArray(response?.data?.data) ? response.data.data : [];
+    } catch (e) {
+      return [];
+    }
+  }
+};
+
+export const sendAdminContactReply = async (conversationKey, message) => {
+  const payload = { conversation_key: conversationKey, message };
+  try {
+    return await requestFetch("/admin/contact/reply", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    const response = await api.post("/admin/contact/reply", payload);
+    return response.data;
+  }
+};
+
+export const markContactConversationRead = async (conversationKey) => {
+  try {
+    return await requestFetch(
+      `/admin/contact/conversations/${encodeURIComponent(conversationKey)}/read`,
+      { method: "PATCH" },
+    );
+  } catch (error) {
+    return null;
+  }
+};
+
 export default api;
