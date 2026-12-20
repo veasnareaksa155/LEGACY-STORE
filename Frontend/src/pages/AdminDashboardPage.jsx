@@ -2769,16 +2769,16 @@ const AdminDashboardPage = ({
                 </div>
               </div>
 
-              {/* Clean KPI Metric Cards */}
+              {/* Balanced Luxury KPI Metric Cards */}
               <Row gutter={[20, 20]}>
                 {/* Metric 1: Total Revenue */}
                 <Col xs={24} sm={12} lg={6}>
-                  <div className="bg-white border border-neutral-200 hover:border-neutral-300 rounded-2xl p-6 shadow-2xs hover:shadow-md transition-all duration-300 group">
+                  <div className="bg-white border border-neutral-200 hover:border-emerald-300 rounded-2xl p-6 shadow-2xs hover:shadow-md transition-all duration-300 group">
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-mono">
                         TOTAL REVENUE
                       </span>
-                      <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/70 flex items-center justify-center text-lg">
+                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xl shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
                         <DollarOutlined />
                       </div>
                     </div>
@@ -2789,7 +2789,7 @@ const AdminDashboardPage = ({
                         maximumFractionDigits: 2,
                       })}
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/80 rounded-full font-mono">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full font-mono">
                       <RiseOutlined />
                       <span>+18.4% VS LAST MONTH</span>
                     </div>
@@ -2798,12 +2798,12 @@ const AdminDashboardPage = ({
 
                 {/* Metric 2: Total Orders */}
                 <Col xs={24} sm={12} lg={6}>
-                  <div className="bg-white border border-neutral-200 hover:border-neutral-300 rounded-2xl p-6 shadow-2xs hover:shadow-md transition-all duration-300 group">
+                  <div className="bg-white border border-neutral-200 hover:border-indigo-300 rounded-2xl p-6 shadow-2xs hover:shadow-md transition-all duration-300 group">
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-mono">
                         TOTAL ORDERS
                       </span>
-                      <div className="w-10 h-10 rounded-xl bg-neutral-100 text-neutral-800 border border-neutral-200 flex items-center justify-center text-lg">
+                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-xl shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
                         <ShoppingOutlined />
                       </div>
                     </div>
@@ -2813,7 +2813,7 @@ const AdminDashboardPage = ({
                         Orders
                       </span>
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200/80 rounded-full font-mono">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-full font-mono">
                       <ClockCircleOutlined />
                       <span>
                         {orders.filter((o) => o.status === "pending").length}{" "}
@@ -2825,12 +2825,12 @@ const AdminDashboardPage = ({
 
                 {/* Metric 3: Active Products */}
                 <Col xs={24} sm={12} lg={6}>
-                  <div className="bg-white border border-neutral-200 hover:border-neutral-300 rounded-2xl p-6 shadow-2xs hover:shadow-md transition-all duration-300 group">
+                  <div className="bg-white border border-neutral-200 hover:border-sky-300 rounded-2xl p-6 shadow-2xs hover:shadow-md transition-all duration-300 group">
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-mono">
                         ACTIVE PRODUCTS
                       </span>
-                      <div className="w-10 h-10 rounded-xl bg-neutral-100 text-neutral-800 border border-neutral-200 flex items-center justify-center text-lg">
+                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center text-xl shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform">
                         <AppstoreOutlined />
                       </div>
                     </div>
@@ -2840,7 +2840,7 @@ const AdminDashboardPage = ({
                         Items
                       </span>
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 bg-neutral-100 text-neutral-700 border border-neutral-200 rounded-full font-mono">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 bg-sky-50 text-sky-700 border border-sky-200 rounded-full font-mono">
                       <span>{categories.length} CATEGORIES</span>
                     </div>
                   </div>
@@ -2848,12 +2848,12 @@ const AdminDashboardPage = ({
 
                 {/* Metric 4: Fulfilled Rate */}
                 <Col xs={24} sm={12} lg={6}>
-                  <div className="bg-white border border-neutral-200 hover:border-neutral-300 rounded-2xl p-6 shadow-2xs hover:shadow-md transition-all duration-300 group">
+                  <div className="bg-white border border-neutral-200 hover:border-rose-300 rounded-2xl p-6 shadow-2xs hover:shadow-md transition-all duration-300 group">
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-mono">
                         FULFILLMENT RATE
                       </span>
-                      <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/70 flex items-center justify-center text-lg">
+                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 text-white flex items-center justify-center text-xl shadow-md shadow-rose-500/20 group-hover:scale-105 transition-transform">
                         <CheckCircleOutlined />
                       </div>
                     </div>
@@ -2863,7 +2863,7 @@ const AdminDashboardPage = ({
                         : 100}
                       %
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/80 rounded-full font-mono">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full font-mono">
                       <span>{completedOrders} DELIVERED</span>
                     </div>
                   </div>
@@ -2878,7 +2878,7 @@ const AdminDashboardPage = ({
                     <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
                       <div>
                         <div className="flex items-center gap-2">
-                          <BarChartOutlined className="text-neutral-700 text-base" />
+                          <BarChartOutlined className="text-emerald-600 text-base" />
                           <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
                             REVENUE & SALES TREND CHART
                           </h3>
@@ -2916,7 +2916,7 @@ const AdminDashboardPage = ({
                               <div className="w-full bg-neutral-100 rounded-t-xl overflow-hidden h-36 flex items-end p-0.5">
                                 <div
                                   style={{ height: `${heightPct}%` }}
-                                  className="w-full bg-gradient-to-t from-neutral-900 to-neutral-600 group-hover:from-amber-500 group-hover:to-amber-400 transition-all duration-300 rounded-t-lg"
+                                  className="w-full bg-gradient-to-t from-emerald-600 to-teal-400 group-hover:from-emerald-500 group-hover:to-teal-300 transition-all duration-300 rounded-t-lg shadow-xs"
                                 ></div>
                               </div>
                               {/* Month Label */}
@@ -2930,8 +2930,8 @@ const AdminDashboardPage = ({
 
                       <div className="flex items-center justify-between text-[11px] font-mono text-neutral-500 pt-3">
                         <div className="flex items-center gap-4">
-                          <span className="flex items-center gap-1.5 font-bold text-neutral-700">
-                            <span className="w-3 h-3 rounded bg-neutral-900 inline-block"></span>{" "}
+                          <span className="flex items-center gap-1.5 font-bold text-emerald-700">
+                            <span className="w-3 h-3 rounded bg-emerald-500 inline-block"></span>{" "}
                             Monthly Revenue ($)
                           </span>
                         </div>
@@ -2948,7 +2948,7 @@ const AdminDashboardPage = ({
                   <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-2xs space-y-4 h-full flex flex-col justify-between">
                     <div>
                       <div className="flex items-center gap-2 border-b border-neutral-100 pb-3 mb-4">
-                        <PieChartOutlined className="text-neutral-700 text-base" />
+                        <PieChartOutlined className="text-indigo-600 text-base" />
                         <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
                           CATEGORY SALES
                         </h3>
@@ -2958,13 +2958,13 @@ const AdminDashboardPage = ({
                         <div>
                           <div className="flex justify-between text-xs font-bold font-mono mb-1">
                             <span className="text-neutral-800">Suits & Outerwear</span>
-                            <span className="text-neutral-600">
+                            <span className="text-indigo-600">
                               45% ($22,014)
                             </span>
                           </div>
                           <Progress
                             percent={45}
-                            strokeColor="#171717"
+                            strokeColor="#4f46e5"
                             showInfo={false}
                             size="small"
                           />
@@ -2973,13 +2973,13 @@ const AdminDashboardPage = ({
                         <div>
                           <div className="flex justify-between text-xs font-bold font-mono mb-1">
                             <span className="text-neutral-800">Silk Shirts & Apparel</span>
-                            <span className="text-neutral-600">
+                            <span className="text-purple-600">
                               28% ($13,697)
                             </span>
                           </div>
                           <Progress
                             percent={28}
-                            strokeColor="#525252"
+                            strokeColor="#9333ea"
                             showInfo={false}
                             size="small"
                           />
@@ -2988,7 +2988,7 @@ const AdminDashboardPage = ({
                         <div>
                           <div className="flex justify-between text-xs font-bold font-mono mb-1">
                             <span className="text-neutral-800">Footwear & Leather</span>
-                            <span className="text-amber-700">17% ($8,316)</span>
+                            <span className="text-amber-600">17% ($8,316)</span>
                           </div>
                           <Progress
                             percent={17}
@@ -3001,11 +3001,11 @@ const AdminDashboardPage = ({
                         <div>
                           <div className="flex justify-between text-xs font-bold font-mono mb-1">
                             <span className="text-neutral-800">Accessories & Watches</span>
-                            <span className="text-emerald-700">10% ($4,893)</span>
+                            <span className="text-teal-600">10% ($4,893)</span>
                           </div>
                           <Progress
                             percent={10}
-                            strokeColor="#10b981"
+                            strokeColor="#0d9488"
                             showInfo={false}
                             size="small"
                           />
@@ -3017,7 +3017,7 @@ const AdminDashboardPage = ({
                       <span className="flex items-center gap-1.5">
                         <CrownOutlined className="text-amber-600" /> Top Category:
                       </span>
-                      <span className="bg-neutral-950 text-white px-2.5 py-0.5 rounded-full text-[10px]">
+                      <span className="bg-indigo-600 text-white px-2.5 py-0.5 rounded-full text-[10px]">
                         Suits & Outerwear
                       </span>
                     </div>
@@ -3770,12 +3770,12 @@ const AdminDashboardPage = ({
                 {/* 4 KPI Cards */}
                 <Row gutter={[16, 16]}>
                   <Col xs={24} sm={12} lg={6}>
-                    <div className="bg-white border border-neutral-200 rounded-2xl p-5 shadow-2xs space-y-2">
+                    <div className="bg-white border border-neutral-200 hover:border-emerald-300 rounded-2xl p-5 shadow-2xs space-y-2 transition-all">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold text-neutral-500 uppercase font-mono tracking-widest">
                           Gross Revenue
                         </span>
-                        <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/70 flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm">
                           <DollarOutlined />
                         </div>
                       </div>
@@ -3785,57 +3785,57 @@ const AdminDashboardPage = ({
                           maximumFractionDigits: 2,
                         })}
                       </div>
-                      <span className="text-[11px] font-mono text-neutral-500 block">
+                      <span className="text-[11px] font-mono text-emerald-700 block">
                         From {orders.length} total orders
                       </span>
                     </div>
                   </Col>
 
                   <Col xs={24} sm={12} lg={6}>
-                    <div className="bg-white border border-neutral-200 rounded-2xl p-5 shadow-2xs space-y-2">
+                    <div className="bg-white border border-neutral-200 hover:border-indigo-300 rounded-2xl p-5 shadow-2xs space-y-2 transition-all">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold text-neutral-500 uppercase font-mono tracking-widest">
                           Avg Order Value
                         </span>
-                        <div className="w-9 h-9 rounded-xl bg-neutral-100 text-neutral-700 border border-neutral-200 flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-sm">
                           <RiseOutlined />
                         </div>
                       </div>
                       <div className="text-2xl font-black font-mono text-neutral-950">
                         ${avgOrderValue.toFixed(2)}
                       </div>
-                      <span className="text-[11px] font-mono text-neutral-500 block">
+                      <span className="text-[11px] font-mono text-indigo-600 block">
                         Per customer checkout
                       </span>
                     </div>
                   </Col>
 
                   <Col xs={24} sm={12} lg={6}>
-                    <div className="bg-white border border-neutral-200 rounded-2xl p-5 shadow-2xs space-y-2">
+                    <div className="bg-white border border-neutral-200 hover:border-sky-300 rounded-2xl p-5 shadow-2xs space-y-2 transition-all">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold text-neutral-500 uppercase font-mono tracking-widest">
                           Fulfillment Rate
                         </span>
-                        <div className="w-9 h-9 rounded-xl bg-neutral-100 text-neutral-700 border border-neutral-200 flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-sm">
                           <CheckCircleOutlined />
                         </div>
                       </div>
                       <div className="text-2xl font-black font-mono text-neutral-950">
                         {fulfillmentRate}%
                       </div>
-                      <span className="text-[11px] font-mono text-neutral-500 block">
+                      <span className="text-[11px] font-mono text-sky-600 block">
                         {completedOrders} delivered orders
                       </span>
                     </div>
                   </Col>
 
                   <Col xs={24} sm={12} lg={6}>
-                    <div className="bg-white border border-neutral-200 rounded-2xl p-5 shadow-2xs space-y-2">
+                    <div className="bg-white border border-neutral-200 hover:border-amber-300 rounded-2xl p-5 shadow-2xs space-y-2 transition-all">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold text-neutral-500 uppercase font-mono tracking-widest">
                           Inventory Value
                         </span>
-                        <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/70 flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-sm">
                           <AppstoreOutlined />
                         </div>
                       </div>
@@ -3845,7 +3845,7 @@ const AdminDashboardPage = ({
                           maximumFractionDigits: 0,
                         })}
                       </div>
-                      <span className="text-[11px] font-mono text-neutral-500 block">
+                      <span className="text-[11px] font-mono text-amber-700 block">
                         Across {products.length} products
                       </span>
                     </div>
@@ -3859,7 +3859,7 @@ const AdminDashboardPage = ({
                     <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-2xs space-y-4 h-full">
                       <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
                         <div className="flex items-center gap-2">
-                          <BarChartOutlined className="text-neutral-700 text-base" />
+                          <BarChartOutlined className="text-emerald-600 text-base" />
                           <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
                             6-Month Sales Trend
                           </h3>
@@ -3883,7 +3883,7 @@ const AdminDashboardPage = ({
                               <div className="w-full bg-neutral-100 rounded-t-lg overflow-hidden h-36 flex items-end p-0.5">
                                 <div
                                   style={{ height: `${heightPct}%` }}
-                                  className="w-full bg-gradient-to-t from-neutral-900 to-neutral-600 group-hover:from-amber-500 group-hover:to-amber-400 transition-all duration-300 rounded-t-md"
+                                  className="w-full bg-gradient-to-t from-emerald-600 to-teal-400 group-hover:from-emerald-500 group-hover:to-teal-300 transition-all duration-300 rounded-t-md"
                                 />
                               </div>
                               <span className="text-[10px] font-extrabold text-neutral-600 uppercase font-mono">
@@ -3900,7 +3900,7 @@ const AdminDashboardPage = ({
                   <Col xs={24} lg={10}>
                     <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-2xs space-y-5 h-full">
                       <div className="flex items-center gap-2 border-b border-neutral-100 pb-3">
-                        <PieChartOutlined className="text-neutral-700 text-base" />
+                        <PieChartOutlined className="text-indigo-600 text-base" />
                         <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
                           Orders & Payment Breakdown
                         </h3>
@@ -3909,29 +3909,29 @@ const AdminDashboardPage = ({
                       <div className="space-y-3">
                         <div className="flex items-center justify-between text-xs font-mono">
                           <span className="font-bold text-neutral-700">Bakong KHQR</span>
-                          <span className="font-bold text-neutral-900">{bakongOrders} orders</span>
+                          <span className="font-bold text-indigo-600">{bakongOrders} orders</span>
                         </div>
                         <Progress
                           percent={orders.length ? Math.round((bakongOrders / orders.length) * 100) : 0}
-                          strokeColor="#171717"
+                          strokeColor="#4f46e5"
                           showInfo={false}
                           size="small"
                         />
 
                         <div className="flex items-center justify-between text-xs font-mono pt-1">
                           <span className="font-bold text-neutral-700">Credit / Debit Card</span>
-                          <span className="font-bold text-amber-700">{cardOrders} orders</span>
+                          <span className="font-bold text-sky-600">{cardOrders} orders</span>
                         </div>
                         <Progress
                           percent={orders.length ? Math.round((cardOrders / orders.length) * 100) : 0}
-                          strokeColor="#d97706"
+                          strokeColor="#0284c7"
                           showInfo={false}
                           size="small"
                         />
 
                         <div className="flex items-center justify-between text-xs font-mono pt-1">
                           <span className="font-bold text-neutral-700">Cash on Delivery</span>
-                          <span className="font-bold text-emerald-700">{codOrders} orders</span>
+                          <span className="font-bold text-emerald-600">{codOrders} orders</span>
                         </div>
                         <Progress
                           percent={orders.length ? Math.round((codOrders / orders.length) * 100) : 0}
