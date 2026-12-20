@@ -972,24 +972,128 @@ const HomePage = ({
           }}
         />
 
+        {/* Animated Santa Claus & Reindeer Sleigh Gliding Across the Holiday Sky */}
+        <style>{`
+          @keyframes santaSleighFly {
+            0% { transform: translateX(-220px) translateY(6px) rotate(-2deg); opacity: 0; }
+            8% { opacity: 0.9; }
+            50% { transform: translateX(52vw) translateY(-8px) rotate(1deg); opacity: 0.95; }
+            92% { opacity: 0.9; }
+            100% { transform: translateX(115vw) translateY(4px) rotate(-2deg); opacity: 0; }
+          }
+          @keyframes santaWave {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(8deg); }
+          }
+          .santa-sleigh-track {
+            animation: santaSleighFly 18s linear infinite;
+          }
+          .santa-gentle-bob {
+            animation: santaWave 3.2s ease-in-out infinite;
+          }
+        `}</style>
+
+        <div className="absolute top-3 left-0 pointer-events-none z-10 santa-sleigh-track hidden sm:block">
+          <svg
+            width="180"
+            height="48"
+            viewBox="0 0 220 60"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            {/* Magic Stardust Trail */}
+            <circle cx="12" cy="36" r="1.5" fill="#FDE68A" opacity="0.5" />
+            <circle cx="24" cy="40" r="2" fill="#FBBF24" opacity="0.7" />
+            <circle cx="38" cy="34" r="1.5" fill="#FDE68A" opacity="0.85" />
+            {/* Sleigh Runners & Body */}
+            <path d="M44 46 C58 50, 88 50, 100 42" stroke="#FBBF24" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M54 46 L58 38 M84 45 L82 38" stroke="#FBBF24" strokeWidth="2" />
+            <path d="M48 26 C50 38, 60 40, 88 39 L96 28 C84 30, 62 30, 48 26 Z" fill="#B91C1C" stroke="#FBBF24" strokeWidth="1.5" />
+            {/* Gift Sack */}
+            <circle cx="60" cy="24" r="7" fill="#92400E" stroke="#FDE68A" strokeWidth="1" />
+            {/* Santa in Sleigh */}
+            <circle cx="76" cy="18" r="5" fill="#FDE2C8" />
+            <path d="M71 16 C72 10, 80 10, 82 15 Z" fill="#DC2626" />
+            <circle cx="82.5" cy="15" r="1.8" fill="#FFFFFF" />
+            <path d="M71 19 C73 24, 79 24, 81 19" fill="#FFFFFF" />
+            <path d="M69 29 C70 22, 82 22, 83 29 Z" fill="#DC2626" />
+            {/* Reins */}
+            <path d="M95 30 Q122 25 148 28" stroke="#FDE68A" strokeWidth="1" strokeDasharray="2 2" />
+            {/* Reindeer 1 */}
+            <ellipse cx="156" cy="30" rx="10" ry="5" fill="#9A5B25" />
+            <path d="M164 27 L169 20 L174 21 L170 26 Z" fill="#9A5B25" />
+            <circle cx="174.5" cy="21" r="1.6" fill="#EF4444" />
+            <path d="M167 20 L165 13 M167 17 L170 15 M169 20 L172 14" stroke="#FDE68A" strokeWidth="1.2" strokeLinecap="round" />
+            <path d="M150 34 L147 43 M162 34 L167 42" stroke="#78350F" strokeWidth="1.8" strokeLinecap="round" />
+            {/* Reindeer 2 */}
+            <ellipse cx="188" cy="27" rx="9" ry="4.5" fill="#B46D31" />
+            <path d="M195 24 L200 17 L205 18 L201 23 Z" fill="#B46D31" />
+            <circle cx="205.5" cy="18" r="1.8" fill="#EF4444" />
+            <path d="M198 17 L196 10 M198 14 L201 12 M200 17 L203 11" stroke="#FDE68A" strokeWidth="1.2" strokeLinecap="round" />
+            <path d="M182 31 L179 40 M194 31 L199 39" stroke="#78350F" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        </div>
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left: Editorial Holiday Greeting & Actions */}
+            {/* Left: Editorial Holiday Greeting & Santa Claus Illustration */}
             <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-red-950/80 border border-amber-400/40 text-amber-200 text-[10px] sm:text-xs font-mono font-bold uppercase tracking-[0.25em] shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                <span>JOYEUX NOËL • HOLIDAY EDITION 2026</span>
-              </div>
+              <div className="flex flex-col sm:flex-row items-center lg:items-end justify-center lg:justify-start gap-4">
+                {/* Custom Illustrated Santa Claus Character */}
+                <div className="santa-gentle-bob shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-red-900/60 to-black/50 border border-amber-400/40 p-2 flex items-center justify-center shadow-[0_10px_30px_-8px_rgba(220,38,38,0.55)]">
+                  <svg
+                    viewBox="0 0 100 100"
+                    className="w-full h-full"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-label="Santa Claus"
+                  >
+                    {/* Coat Shoulders */}
+                    <path d="M18 95 C18 72, 82 72, 82 95 Z" fill="#C81E1E" />
+                    <path d="M45 76 L55 76 L55 95 L45 95 Z" fill="#FFFFFF" />
+                    {/* Gold Belt */}
+                    <rect x="22" y="85" width="56" height="6" rx="2" fill="#1F2937" />
+                    <rect x="44" y="83" width="12" height="10" rx="2" stroke="#FBBF24" strokeWidth="2.2" fill="none" />
+                    {/* Head */}
+                    <circle cx="50" cy="48" r="19" fill="#FAD4B8" />
+                    {/* Rosy Cheeks */}
+                    <circle cx="39" cy="50" r="3.2" fill="#F87171" opacity="0.55" />
+                    <circle cx="61" cy="50" r="3.2" fill="#F87171" opacity="0.55" />
+                    {/* Eyes */}
+                    <circle cx="43" cy="44" r="2.1" fill="#111827" />
+                    <circle cx="57" cy="44" r="2.1" fill="#111827" />
+                    {/* Nose */}
+                    <circle cx="50" cy="49" r="3.4" fill="#EF4444" />
+                    {/* Fluffy White Beard & Mustache */}
+                    <path
+                      d="M30 50 C28 70, 40 80, 50 80 C60 80, 72 70, 70 50 C65 55, 58 55, 50 53 C42 55, 35 55, 30 50 Z"
+                      fill="#FFFFFF"
+                    />
+                    <path
+                      d="M37 53 C41 49, 47 50, 50 54 C53 50, 59 49, 63 53 C59 57, 53 57, 50 55 C47 57, 41 57, 37 53 Z"
+                      fill="#F9FAFB"
+                      stroke="#E5E7EB"
+                      strokeWidth="0.8"
+                    />
+                    {/* Santa Red Hat */}
+                    <path d="M29 36 C32 14, 62 10, 74 28 L68 35 Z" fill="#DC2626" />
+                    {/* White Hat Trim & Pom-Pom */}
+                    <rect x="27" y="32" width="46" height="8" rx="4" fill="#FFFFFF" />
+                    <circle cx="76" cy="29" r="5.5" fill="#FFFFFF" />
+                  </svg>
+                </div>
 
-              <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black font-serif uppercase tracking-tight leading-[1.05] text-white">
-                MERRY{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-200">
-                  CHRISTMAS
-                </span>
-                <span className="block text-lg sm:text-2xl font-normal tracking-[0.22em] text-emerald-200/90 mt-2">
-                  ATELIER WINTER CELEBRATION
-                </span>
-              </h2>
+                <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black font-serif uppercase tracking-tight leading-[1.05] text-white m-0">
+                  MERRY{" "}
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-200">
+                    CHRISTMAS
+                  </span>
+                  <span className="block text-base sm:text-xl font-normal tracking-[0.22em] text-emerald-200/90 mt-2">
+                    ATELIER WINTER CELEBRATION
+                  </span>
+                </h2>
+              </div>
 
               <p className="text-xs sm:text-sm text-neutral-300 font-light max-w-2xl mx-auto lg:mx-0 leading-relaxed">
                 Celebrate the festive season with Maison Legacy. Every holiday
