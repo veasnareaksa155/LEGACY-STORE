@@ -830,18 +830,31 @@ const AuthModal = ({ open, onClose, onLoginSuccess }) => {
               {/* Banner Side 1: Visible when Mode is LOGIN */}
               <div
                 onClick={() => setMode("register")}
-                className="w-1/2 h-full p-8 sm:p-10 flex flex-col justify-between items-center text-center cursor-pointer group"
+                className="w-1/2 h-full p-8 sm:p-10 flex flex-col justify-between items-center text-center cursor-pointer group relative overflow-hidden"
               >
-                <div className="flex flex-col items-center pt-4">
-                  <div className="w-12 h-12 rounded-full border border-neutral-700 bg-neutral-900 text-amber-400 flex items-center justify-center font-serif font-black text-xl mb-3 shadow-inner group-hover:scale-110 transition-transform">
-                    LG
+                {/* Subtle Editorial Grid & Ambient Glow */}
+                <div
+                  className="absolute inset-0 pointer-events-none opacity-30"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 50% 18%, rgba(251, 191, 36, 0.22) 0%, transparent 55%)",
+                  }}
+                />
+
+                <div className="flex flex-col items-center pt-4 relative z-10">
+                  <div className="w-14 h-14 rounded-2xl border border-amber-400/35 bg-neutral-900/90 flex items-center justify-center mb-3.5 shadow-[0_8px_24px_-6px_rgba(251,191,36,0.28)] group-hover:scale-105 transition-transform">
+                    <img
+                      src="/images/LOGO.png"
+                      alt="LEGACY"
+                      className="h-8 w-auto object-contain brightness-0 invert"
+                    />
                   </div>
-                  <span className="text-[10px] font-bold font-mono tracking-widest text-amber-400 uppercase">
-                    EXPRESS LUXURY ACCESS
+                  <span className="text-[10px] font-bold font-mono tracking-[0.28em] text-amber-400 uppercase">
+                    MAISON LEGACY • PARIS
                   </span>
                 </div>
 
-                <div className="space-y-4 my-auto px-2">
+                <div className="space-y-4 my-auto px-2 relative z-10">
                   <h3 className="text-2xl font-black font-serif uppercase tracking-tight text-white">
                     NEW TO LEGACY?
                   </h3>
@@ -862,7 +875,7 @@ const AuthModal = ({ open, onClose, onLoginSuccess }) => {
                   </button>
                 </div>
 
-                <div className="pb-2">
+                <div className="pb-2 relative z-10">
                   <p className="text-[10px] text-neutral-500 font-mono uppercase tracking-widest flex items-center justify-center">
                     <CarOutlined className="text-amber-400 mr-1.5" />
                     <span>Worldwide Express Delivery</span>
@@ -873,13 +886,25 @@ const AuthModal = ({ open, onClose, onLoginSuccess }) => {
               {/* Banner Side 2: Visible when Mode is REGISTER */}
               <div
                 onClick={() => setMode("login")}
-                className="w-1/2 h-full p-8 sm:p-10 flex flex-col justify-between items-center text-center cursor-pointer group"
+                className="w-1/2 h-full p-8 sm:p-10 flex flex-col justify-between items-center text-center cursor-pointer group relative overflow-hidden"
               >
-                <div className="flex flex-col items-center pt-4">
-                  <div className="w-12 h-12 rounded-full border border-neutral-700 bg-neutral-900 text-amber-400 flex items-center justify-center font-serif font-black text-xl mb-3 shadow-inner group-hover:scale-110 transition-transform">
-                    LG
+                <div
+                  className="absolute inset-0 pointer-events-none opacity-30"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 50% 18%, rgba(251, 191, 36, 0.22) 0%, transparent 55%)",
+                  }}
+                />
+
+                <div className="flex flex-col items-center pt-4 relative z-10">
+                  <div className="w-14 h-14 rounded-2xl border border-amber-400/35 bg-neutral-900/90 flex items-center justify-center mb-3.5 shadow-[0_8px_24px_-6px_rgba(251,191,36,0.28)] group-hover:scale-105 transition-transform">
+                    <img
+                      src="/images/LOGO.png"
+                      alt="LEGACY"
+                      className="h-8 w-auto object-contain brightness-0 invert"
+                    />
                   </div>
-                  <span className="text-[10px] font-bold font-mono tracking-widest text-amber-400 uppercase">
+                  <span className="text-[10px] font-bold font-mono tracking-[0.28em] text-amber-400 uppercase">
                     HAUTE COUTURE • PARIS
                   </span>
                 </div>
