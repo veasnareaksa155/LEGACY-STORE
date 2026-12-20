@@ -1578,7 +1578,11 @@ const CheckoutModal = ({
                   className="flex-1 h-12 rounded-xl bg-neutral-950 hover:bg-black text-white hover:text-amber-300 font-mono font-bold text-xs tracking-widest uppercase flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all active:scale-[0.98] cursor-pointer border border-neutral-950"
                 >
                   <ThunderboltOutlined className="text-amber-400 text-xs" />
-                  <span>CONFIRM ORDER — ${totalAmount.toFixed(2)}</span>
+                  <span>
+                    {selectedPaymentMethod === "cod"
+                      ? `PLACE COD ORDER — $${totalAmount.toFixed(2)}`
+                      : `CONFIRM ORDER — $${totalAmount.toFixed(2)}`}
+                  </span>
                 </Button>
               </div>
             </div>

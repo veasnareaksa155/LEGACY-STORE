@@ -50,6 +50,16 @@ const OrderSuccessModal = ({
     }
   };
 
+  const isCodOrder =
+    (orderData.payment_method || "").toLowerCase().includes("cash") ||
+    (orderData.payment_method || "").toLowerCase().includes("cod");
+  const isCodPaid =
+    isCodOrder &&
+    ["delivered", "completed", "paid"].includes(
+      String(orderData.status || "").toLowerCase(),
+    );
+  const isUnpaidCod = isCodOrder && !isCodPaid;
+
   const getPaymentDetails = () => {
     const method = (orderData.payment_method || "").toLowerCase();
     if (method.includes("bakong") || method.includes("khqr")) {
@@ -57,6 +67,7 @@ const OrderSuccessModal = ({
         label: "Bakong Dynamic KHQR",
         icon: <QrcodeOutlined className="text-red-500 text-xs" />,
         badge: "PAID • BAKONG KHQR",
+        isUnpaid: false,
       };
     }
     if (
@@ -68,19 +79,22 @@ const OrderSuccessModal = ({
         label: "VIP Credit / Debit Card",
         icon: <CreditCardOutlined className="text-blue-500 text-xs" />,
         badge: "PAID • SECURE CARD",
+        isUnpaid: false,
       };
     }
     if (method.includes("cash") || method.includes("cod")) {
       return {
         label: "Cash On Delivery (COD)",
-        icon: <DollarOutlined className="text-emerald-500 text-xs" />,
-        badge: "CONFIRMED • COD",
+        icon: <DollarOutlined className="text-amber-600 text-xs" />,
+        badge: isCodPaid ? "PAID • CASH COLLECTED" : "UNPAID • PAY ON DELIVERY",
+        isUnpaid: !isCodPaid,
       };
     }
     return {
       label: orderData.payment_method || "Direct Payment",
       icon: <SafetyCertificateOutlined className="text-amber-600 text-xs" />,
       badge: "PAID • VERIFIED",
+      isUnpaid: false,
     };
   };
 
@@ -119,18 +133,28 @@ const OrderSuccessModal = ({
 
           {/* Subtitle Brand Badge */}
           <div className="mb-2">
-            <span className="inline-block bg-amber-50/90 text-amber-800 border border-amber-200/80 text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-0.5 rounded-full shadow-2xs">
-              Legacy Atelier • Payment Verified
+            <span
+              className={`inline-block border text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-0.5 rounded-full shadow-2xs ${
+                isUnpaidCod
+                  ? "bg-amber-50 text-amber-800 border-amber-300"
+                  : "bg-emerald-50 text-emerald-800 border-emerald-200"
+              }`}
+            >
+              {isUnpaidCod
+                ? "Legacy Atelier • Pay Upon Delivery"
+                : "Legacy Atelier • Payment Verified"}
             </span>
           </div>
 
           {/* Headline Typography */}
           <h2 className="text-2xl sm:text-3xl font-extrabold font-serif uppercase tracking-tight text-neutral-900 mb-1.5">
-            ORDER CONFIRMED!
+            {isUnpaidCod ? "ORDER PLACED (COD)" : "ORDER CONFIRMED!"}
           </h2>
 
           <p className="text-[11px] text-neutral-500 uppercase tracking-widest font-semibold mb-5">
-            Thank you for curating with Alexandre Luxe
+            {isUnpaidCod
+              ? "Payment will be collected by our courier upon delivery"
+              : "Thank you for curating with Alexandre Luxe"}
           </p>
 
           {/* Luxury Atelier Order Summary Card */}
@@ -160,8 +184,18 @@ const OrderSuccessModal = ({
               </div>
 
               {/* Status Pill */}
-              <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <div
+                className={`flex items-center gap-1.5 border px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase ${
+                  payment.isUnpaid
+                    ? "bg-amber-50 text-amber-800 border-amber-300"
+                    : "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full animate-pulse ${
+                    payment.isUnpaid ? "bg-amber-500" : "bg-emerald-500"
+                  }`}
+                />
                 <span>{payment.badge}</span>
               </div>
             </div>
@@ -197,11 +231,11 @@ const OrderSuccessModal = ({
               </div>
             </div>
 
-            {/* Total Paid Highlight Row */}
+            {/* Total Paid / Due Highlight Row */}
             <div className="flex justify-between items-center pt-3 border-t border-neutral-200/70 bg-neutral-100/40 -mx-4 sm:-mx-5 -mb-4 sm:-mb-5 px-4 sm:px-5 py-3 rounded-b-2xl">
               <div>
                 <span className="block text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-                  TOTAL PAID
+                  {isUnpaidCod ? "AMOUNT DUE ON DELIVERY" : "TOTAL PAID"}
                 </span>
                 <span className="text-[11px] text-amber-700 font-semibold">
                   {itemCount} {itemCount === 1 ? "Piece" : "Pieces"} • Express Priority

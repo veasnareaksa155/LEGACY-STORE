@@ -63,35 +63,67 @@ const RealisticBarcode = ({ value }) => {
 };
 
 // Official Red Wet-Ink Rubber Stamp of Authenticity
-const AtelierRedStamp = ({ orderNumber, dateStr }) => {
+const AtelierRedStamp = ({ isPendingCod = false }) => {
   return (
     <div
       className="pointer-events-none select-none rotate-[-9deg] transition-transform duration-300 hover:rotate-[-5deg]"
       style={{
-        filter: "drop-shadow(0 2px 5px rgba(185, 28, 28, 0.18))",
+        filter: isPendingCod
+          ? "drop-shadow(0 2px 5px rgba(180, 83, 9, 0.18))"
+          : "drop-shadow(0 2px 5px rgba(185, 28, 28, 0.18))",
       }}
     >
-      <div className="w-24 h-24 sm:w-26 sm:h-26 rounded-full border-[2px] border-red-700/85 p-1 relative flex items-center justify-center">
+      <div
+        className={`w-24 h-24 sm:w-26 sm:h-26 rounded-full border-[2px] p-1 relative flex items-center justify-center ${
+          isPendingCod ? "border-amber-700/85" : "border-red-700/85"
+        }`}
+      >
         {/* Inner Dotted Ring */}
-        <div className="w-full h-full rounded-full border border-dashed border-red-600/75 flex flex-col items-center justify-center text-center p-1 relative overflow-hidden bg-red-600/[0.04]">
-          <span className="text-[6.5px] font-mono font-black uppercase tracking-[0.2em] text-red-700 block leading-none">
+        <div
+          className={`w-full h-full rounded-full border border-dashed flex flex-col items-center justify-center text-center p-1 relative overflow-hidden ${
+            isPendingCod
+              ? "border-amber-600/75 bg-amber-600/[0.04]"
+              : "border-red-600/75 bg-red-600/[0.04]"
+          }`}
+        >
+          <span
+            className={`text-[6.5px] font-mono font-black uppercase tracking-[0.2em] block leading-none ${
+              isPendingCod ? "text-amber-800" : "text-red-700"
+            }`}
+          >
             LEGACY ATELIER
           </span>
-          <span className="text-[5px] font-mono tracking-widest text-red-600/80 uppercase block mt-0.5">
+          <span
+            className={`text-[5px] font-mono tracking-widest uppercase block mt-0.5 ${
+              isPendingCod ? "text-amber-700/80" : "text-red-600/80"
+            }`}
+          >
             12 PLACE VENDÔME
           </span>
 
           {/* Central Bold Banner */}
-          <div className="my-1 py-0.5 px-2 bg-red-700 text-white rounded-xs transform -rotate-1 shadow-2xs">
-            <span className="text-[8.5px] font-serif font-black tracking-widest uppercase block leading-none">
-              VERIFIED
+          <div
+            className={`my-1 py-0.5 px-2 text-white rounded-xs transform -rotate-1 shadow-2xs ${
+              isPendingCod ? "bg-amber-700" : "bg-red-700"
+            }`}
+          >
+            <span className="text-[8px] font-serif font-black tracking-widest uppercase block leading-none">
+              {isPendingCod ? "COD DUE" : "VERIFIED"}
             </span>
           </div>
 
-          <span className="text-[6px] font-mono font-extrabold uppercase tracking-wider text-red-700 block leading-tight">
-            PAID & AUDITED
+          <span
+            className={`text-[6px] font-mono font-extrabold uppercase tracking-wider block leading-tight ${
+              isPendingCod ? "text-amber-800" : "text-red-700"
+            }`}
+          >
+            {isPendingCod ? "PAY ON DELIVERY" : "PAID & AUDITED"}
           </span>
-          <span className="text-[5px] font-mono text-red-600/75 block mt-0.5 tracking-tight font-semibold">
+          <span
+            className={`text-[5px] font-mono block mt-0.5 tracking-tight font-semibold ${
+              isPendingCod ? "text-amber-700/75" : "text-red-600/75"
+            }`}
+          >
             PARIS • 2026
           </span>
         </div>
@@ -185,6 +217,15 @@ const ReceiptModal = ({ open, onClose, order }) => {
   };
 
   const paymentInfo = getPaymentDetails(order.payment_method);
+  const isCodPayment =
+    String(order.payment_method || "").toLowerCase().includes("cod") ||
+    String(order.payment_method || "").toLowerCase().includes("cash");
+  const isCodCollected =
+    isCodPayment &&
+    ["delivered", "completed", "paid"].includes(
+      String(order.status || "").toLowerCase(),
+    );
+  const isPendingCod = isCodPayment && !isCodCollected;
 
   const handlePrint = () => {
     const ticketEl = ticketRef.current;
@@ -620,9 +661,15 @@ const ReceiptModal = ({ open, onClose, order }) => {
                         {paymentInfo.icon}
                         <span>{paymentInfo.label}</span>
                       </div>
-                      <span className="text-[8px] font-extrabold text-emerald-800 bg-emerald-100/90 border border-emerald-300 px-1.5 py-0.2 rounded uppercase">
-                        SETTLED ✓
-                      </span>
+                      {isPendingCod ? (
+                        <span className="text-[8px] font-extrabold text-amber-800 bg-amber-100/90 border border-amber-300 px-1.5 py-0.2 rounded uppercase">
+                          PAY ON DELIVERY
+                        </span>
+                      ) : (
+                        <span className="text-[8px] font-extrabold text-emerald-800 bg-emerald-100/90 border border-emerald-300 px-1.5 py-0.2 rounded uppercase">
+                          SETTLED ✓
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -708,12 +755,9 @@ const ReceiptModal = ({ open, onClose, order }) => {
 
             {/* 4. Financial Ledger Breakdown & Real Stamp */}
             <div className="pt-3 border-t-2 border-neutral-950 relative">
-              {/* Official Red Stamp Layered on top */}
+              {/* Official Stamp Layered on top */}
               <div className="absolute left-2 sm:left-4 -top-8 sm:-top-6 z-10">
-                <AtelierRedStamp
-                  orderNumber={orderNumber}
-                  dateStr={formattedDate}
-                />
+                <AtelierRedStamp isPendingCod={isPendingCod} />
               </div>
 
               {/* Numerical Ledger (Right-Aligned) */}
@@ -745,7 +789,7 @@ const ReceiptModal = ({ open, onClose, order }) => {
                 {/* Grand Total Highlight */}
                 <div className="flex justify-between items-baseline w-full max-w-[240px] pt-2.5 mt-1 border-t-2 border-neutral-950 text-neutral-950">
                   <span className="font-serif font-black text-sm tracking-wide">
-                    TOTAL PAID:
+                    {isPendingCod ? "AMOUNT DUE:" : "TOTAL PAID:"}
                   </span>
                   <div className="text-right">
                     <span className="font-mono text-xl sm:text-2xl font-black block leading-none">
