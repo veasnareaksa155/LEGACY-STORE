@@ -2412,21 +2412,17 @@ const AdminDashboardPage = ({
   ];
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-slate-50 via-[#f6f7ff] to-[#fffaf0] text-neutral-900 overflow-hidden font-sans select-none">
-      {/* ================= LEFT LUXURY JEWEL-TONE SIDEBAR ================= */}
-      <aside className="w-72 bg-gradient-to-b from-[#0b0f1c] via-[#11172a] to-[#090b14] text-white border-r border-indigo-950/70 flex flex-col justify-between shrink-0 shadow-2xl relative overflow-hidden">
-        {/* Subtle Ambient Glow Orbs */}
-        <div className="absolute -top-24 -right-24 w-56 h-56 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-56 h-56 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10">
+    <div className="flex h-screen bg-neutral-50 text-neutral-900 overflow-hidden font-sans select-none">
+      {/* ================= LEFT CLEAN LUXURY SIDEBAR ================= */}
+      <aside className="w-72 bg-neutral-950 text-white border-r border-neutral-800 flex flex-col justify-between shrink-0 shadow-xl">
+        <div>
           {/* Admin Header Logo */}
-          <div className="p-6 sm:p-7 border-b border-white/10 flex items-center space-x-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-500 text-neutral-950 flex items-center justify-center font-black font-serif text-xl shadow-lg shadow-amber-500/30 ring-2 ring-amber-300/40">
+          <div className="p-6 sm:p-7 border-b border-neutral-800/80 flex items-center space-x-3.5">
+            <div className="w-10 h-10 rounded-xl bg-amber-400 text-neutral-950 flex items-center justify-center font-black font-serif text-lg shadow-sm">
               L
             </div>
             <div>
-              <span className="font-serif font-black text-sm tracking-wider uppercase bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent block">
+              <span className="font-serif font-black text-sm tracking-wider uppercase text-white block">
                 LEGACY STORE
               </span>
               <span className="text-[10px] font-mono font-bold text-amber-400/90 tracking-widest uppercase flex items-center gap-1 mt-0.5">
@@ -2436,43 +2432,37 @@ const AdminDashboardPage = ({
           </div>
 
           {/* Navigation Menu */}
-          <nav className="p-4 sm:p-5 space-y-2 overflow-y-auto max-h-[calc(100vh-180px)]">
+          <nav className="p-4 sm:p-5 space-y-1.5 overflow-y-auto max-h-[calc(100vh-180px)]">
             <button
               onClick={() => setActiveTab("overview")}
-              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center space-x-3.5 transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center space-x-3.5 transition-all duration-200 cursor-pointer ${
                 activeTab === "overview"
-                  ? "bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-neutral-950 shadow-lg shadow-amber-500/25"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+                  ? "bg-white text-neutral-950 shadow-sm"
+                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
               }`}
             >
-              <DashboardOutlined
-                style={{ fontSize: "17px" }}
-                className={activeTab === "overview" ? "text-neutral-950" : "text-amber-400"}
-              />
+              <DashboardOutlined style={{ fontSize: "16px" }} />
               <span>OVERVIEW</span>
             </button>
 
             <button
               onClick={() => setActiveTab("products")}
-              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "products"
-                  ? "bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/30"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+                  ? "bg-white text-neutral-950 shadow-sm"
+                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
               }`}
             >
               <div className="flex items-center space-x-3.5">
-                <ShopOutlined
-                  style={{ fontSize: "17px" }}
-                  className={activeTab === "products" ? "text-white" : "text-indigo-400"}
-                />
+                <ShopOutlined style={{ fontSize: "16px" }} />
                 <span>PRODUCTS</span>
               </div>
               <Badge
                 count={products.length}
                 style={{
                   backgroundColor:
-                    activeTab === "products" ? "#ffffff" : "rgba(99,102,241,0.25)",
-                  color: activeTab === "products" ? "#4f46e5" : "#c7d2fe",
+                    activeTab === "products" ? "#171717" : "#262626",
+                  color: "#ffffff",
                   fontWeight: "bold",
                   boxShadow: "none",
                 }}
@@ -2481,25 +2471,22 @@ const AdminDashboardPage = ({
 
             <button
               onClick={() => setActiveTab("orders")}
-              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "orders"
-                  ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/30"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+                  ? "bg-white text-neutral-950 shadow-sm"
+                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
               }`}
             >
               <div className="flex items-center space-x-3.5">
-                <UnorderedListOutlined
-                  style={{ fontSize: "17px" }}
-                  className={activeTab === "orders" ? "text-white" : "text-emerald-400"}
-                />
+                <UnorderedListOutlined style={{ fontSize: "16px" }} />
                 <span>ORDERS</span>
               </div>
               <Badge
                 count={orders.length}
                 style={{
                   backgroundColor:
-                    activeTab === "orders" ? "#ffffff" : "rgba(16,185,129,0.25)",
-                  color: activeTab === "orders" ? "#059669" : "#a7f3d0",
+                    activeTab === "orders" ? "#171717" : "#262626",
+                  color: "#ffffff",
                   fontWeight: "bold",
                   boxShadow: "none",
                 }}
@@ -2508,25 +2495,22 @@ const AdminDashboardPage = ({
 
             <button
               onClick={() => setActiveTab("categories")}
-              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "categories"
-                  ? "bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/30"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+                  ? "bg-white text-neutral-950 shadow-sm"
+                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
               }`}
             >
               <div className="flex items-center space-x-3.5">
-                <AppstoreOutlined
-                  style={{ fontSize: "17px" }}
-                  className={activeTab === "categories" ? "text-white" : "text-sky-400"}
-                />
+                <AppstoreOutlined style={{ fontSize: "16px" }} />
                 <span>CATEGORIES</span>
               </div>
               <Badge
                 count={categories.length}
                 style={{
                   backgroundColor:
-                    activeTab === "categories" ? "#ffffff" : "rgba(14,165,233,0.25)",
-                  color: activeTab === "categories" ? "#0284c7" : "#bae6fd",
+                    activeTab === "categories" ? "#171717" : "#262626",
+                  color: "#ffffff",
                   fontWeight: "bold",
                   boxShadow: "none",
                 }}
@@ -2535,25 +2519,22 @@ const AdminDashboardPage = ({
 
             <button
               onClick={() => setActiveTab("users")}
-              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "users"
-                  ? "bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-lg shadow-rose-500/30"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+                  ? "bg-white text-neutral-950 shadow-sm"
+                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
               }`}
             >
               <div className="flex items-center space-x-3.5">
-                <UserOutlined
-                  style={{ fontSize: "17px" }}
-                  className={activeTab === "users" ? "text-white" : "text-rose-400"}
-                />
+                <UserOutlined style={{ fontSize: "16px" }} />
                 <span>USERS & CLIENTS</span>
               </div>
               <Badge
                 count={users.length}
                 style={{
                   backgroundColor:
-                    activeTab === "users" ? "#ffffff" : "rgba(244,63,94,0.25)",
-                  color: activeTab === "users" ? "#e11d48" : "#fecdd3",
+                    activeTab === "users" ? "#171717" : "#262626",
+                  color: "#ffffff",
                   fontWeight: "bold",
                   boxShadow: "none",
                 }}
@@ -2562,25 +2543,22 @@ const AdminDashboardPage = ({
 
             <button
               onClick={() => setActiveTab("drivers")}
-              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "drivers"
-                  ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/30"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+                  ? "bg-white text-neutral-950 shadow-sm"
+                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
               }`}
             >
               <div className="flex items-center space-x-3.5">
-                <CarOutlined
-                  style={{ fontSize: "17px" }}
-                  className={activeTab === "drivers" ? "text-white" : "text-cyan-400"}
-                />
+                <CarOutlined style={{ fontSize: "16px" }} />
                 <span>DELIVERY DRIVERS</span>
               </div>
               <Badge
                 count={drivers.length}
                 style={{
                   backgroundColor:
-                    activeTab === "drivers" ? "#ffffff" : "rgba(6,182,212,0.25)",
-                  color: activeTab === "drivers" ? "#0891b2" : "#a5f3fc",
+                    activeTab === "drivers" ? "#171717" : "#262626",
+                  color: "#ffffff",
                   fontWeight: "bold",
                   boxShadow: "none",
                 }}
@@ -2589,25 +2567,22 @@ const AdminDashboardPage = ({
 
             <button
               onClick={() => setActiveTab("promotions")}
-              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "promotions"
-                  ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+                  ? "bg-white text-neutral-950 shadow-sm"
+                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
               }`}
             >
               <div className="flex items-center space-x-3.5">
-                <TagOutlined
-                  style={{ fontSize: "17px" }}
-                  className={activeTab === "promotions" ? "text-white" : "text-orange-400"}
-                />
+                <TagOutlined style={{ fontSize: "16px" }} />
                 <span>PROMOTIONS</span>
               </div>
               <Badge
                 count={promotions.length}
                 style={{
                   backgroundColor:
-                    activeTab === "promotions" ? "#ffffff" : "rgba(249,115,22,0.25)",
-                  color: activeTab === "promotions" ? "#ea580c" : "#fed7aa",
+                    activeTab === "promotions" ? "#171717" : "#262626",
+                  color: "#ffffff",
                   fontWeight: "bold",
                   boxShadow: "none",
                 }}
@@ -2616,54 +2591,45 @@ const AdminDashboardPage = ({
 
             <button
               onClick={() => setActiveTab("analytics")}
-              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center space-x-3.5 transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center space-x-3.5 transition-all duration-200 cursor-pointer ${
                 activeTab === "analytics"
-                  ? "bg-gradient-to-r from-fuchsia-500 to-violet-600 text-white shadow-lg shadow-fuchsia-500/30"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+                  ? "bg-white text-neutral-950 shadow-sm"
+                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
               }`}
             >
-              <BarChartOutlined
-                style={{ fontSize: "17px" }}
-                className={activeTab === "analytics" ? "text-white" : "text-fuchsia-400"}
-              />
+              <BarChartOutlined style={{ fontSize: "16px" }} />
               <span>ANALYTICS</span>
             </button>
 
             <button
               onClick={() => setActiveTab("settings")}
-              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center space-x-3.5 transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center space-x-3.5 transition-all duration-200 cursor-pointer ${
                 activeTab === "settings"
-                  ? "bg-gradient-to-r from-slate-600 to-zinc-700 text-white shadow-lg shadow-slate-500/30"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+                  ? "bg-white text-neutral-950 shadow-sm"
+                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
               }`}
             >
-              <SettingOutlined
-                style={{ fontSize: "17px" }}
-                className={activeTab === "settings" ? "text-white" : "text-slate-400"}
-              />
+              <SettingOutlined style={{ fontSize: "16px" }} />
               <span>SETTINGS</span>
             </button>
 
             <button
               onClick={() => setActiveTab("homepage")}
-              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-all duration-200 cursor-pointer ${
                 activeTab === "homepage"
-                  ? "bg-gradient-to-r from-amber-400 via-rose-400 to-pink-500 text-neutral-950 shadow-lg shadow-rose-500/30"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+                  ? "bg-white text-neutral-950 shadow-sm"
+                  : "text-neutral-400 hover:bg-neutral-900 hover:text-white"
               }`}
             >
               <div className="flex items-center space-x-3.5">
-                <PictureOutlined
-                  style={{ fontSize: "17px" }}
-                  className={activeTab === "homepage" ? "text-neutral-950" : "text-pink-400"}
-                />
+                <PictureOutlined style={{ fontSize: "16px" }} />
                 <span>HOMEPAGE CONTENT</span>
               </div>
               <span
                 className={`text-[9px] font-black px-1.5 py-0.5 rounded tracking-widest ${
                   activeTab === "homepage"
-                    ? "bg-neutral-950 text-amber-300"
-                    : "bg-pink-500/20 text-pink-300 border border-pink-400/30"
+                    ? "bg-neutral-950 text-amber-400"
+                    : "bg-amber-400/15 text-amber-400 border border-amber-400/30"
                 }`}
               >
                 LIVE
@@ -2673,11 +2639,11 @@ const AdminDashboardPage = ({
         </div>
 
         {/* Sidebar Footer Actions */}
-        <div className="p-4 sm:p-5 border-t border-white/10 space-y-2 relative z-10 bg-black/20">
+        <div className="p-4 sm:p-5 border-t border-neutral-800/80 space-y-2">
           {onNavigateStore && (
             <button
               onClick={onNavigateStore}
-              className="w-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-400 text-neutral-950 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-amber-500/20"
+              className="w-full bg-amber-400 hover:bg-amber-300 text-neutral-950 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
               title="Return to Customer Storefront"
             >
               <ShopOutlined />
@@ -2687,7 +2653,7 @@ const AdminDashboardPage = ({
           {onLogout && (
             <button
               onClick={onLogout}
-              className="w-full bg-white/5 hover:bg-rose-500/90 hover:text-white text-slate-300 px-4 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 border border-white/10 hover:border-rose-400 transition-all cursor-pointer shadow-md"
+              className="w-full bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 border border-neutral-800 transition-all cursor-pointer"
             >
               <LogoutOutlined />
               <span>SIGN OUT ADMIN</span>
@@ -2696,16 +2662,15 @@ const AdminDashboardPage = ({
         </div>
       </aside>
 
-      {/* ================= RIGHT MAIN CONTENT AREA (VIBRANT LUXURY THEME) ================= */}
-      <div className="flex-1 flex flex-col min-w-0 bg-gradient-to-br from-slate-50 via-[#f7f7ff] to-[#fffaf2] text-neutral-900 overflow-hidden">
+      {/* ================= RIGHT MAIN CONTENT AREA ================= */}
+      <div className="flex-1 flex flex-col min-w-0 bg-neutral-50 text-neutral-900 overflow-hidden">
         {/* Top Header Bar */}
-        <header className="bg-white/90 backdrop-blur-md h-16 border-b border-indigo-100/80 border-t-[3px] border-t-amber-400 px-6 flex items-center justify-between shrink-0 shadow-xs">
+        <header className="bg-white h-16 border-b border-neutral-200 px-6 flex items-center justify-between shrink-0">
           <div className="flex items-center space-x-3">
             <span className="text-xs font-extrabold font-serif uppercase tracking-widest text-neutral-900 flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 shadow-xs" />
               <span>{activeTab.toUpperCase()} CONTROL PANEL</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-widest bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest bg-emerald-50 text-emerald-700 border border-emerald-200">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               API ONLINE
             </span>
@@ -2716,7 +2681,7 @@ const AdminDashboardPage = ({
               <button
                 type="button"
                 onClick={onNavigateStore}
-                className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-700 text-xs font-bold transition-all border border-indigo-200/80 cursor-pointer shadow-2xs"
+                className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-neutral-100 hover:bg-neutral-900 hover:text-white text-neutral-800 text-xs font-bold transition-all border border-neutral-200 cursor-pointer"
                 title="Return to Customer Storefront"
               >
                 <ShopOutlined />
@@ -2728,12 +2693,12 @@ const AdminDashboardPage = ({
             <button
               type="button"
               onClick={() => setNotifDrawerOpen(true)}
-              className="relative p-2.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 transition-all cursor-pointer border border-amber-200/80 flex items-center justify-center group"
+              className="relative p-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 transition-all cursor-pointer border border-neutral-200 flex items-center justify-center group"
               title="Open Notifications Center Drawer"
             >
-              <BellOutlined className="text-base group-hover:scale-110 transition-transform text-amber-700" />
+              <BellOutlined className="text-base group-hover:scale-110 transition-transform" />
               {unreadNotifCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-gradient-to-r from-rose-500 to-pink-600 text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center border-2 border-white shadow-xs animate-pulse">
+                <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center border-2 border-white shadow-xs">
                   {unreadNotifCount}
                 </span>
               )}
@@ -2742,38 +2707,33 @@ const AdminDashboardPage = ({
             {/* Render Slide-Over Drawer */}
             {notificationDrawerContent}
 
-            <div className="flex items-center space-x-2 bg-gradient-to-r from-neutral-950 via-indigo-950 to-neutral-900 text-white px-4 py-1.5 rounded-full border border-amber-400/40 text-xs font-extrabold shadow-sm">
+            <div className="flex items-center space-x-2 bg-neutral-950 text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-xs">
               <CrownOutlined className="text-amber-400" />
-              <span className="tracking-wider bg-gradient-to-r from-amber-200 to-amber-400 bg-clip-text text-transparent">
-                SUPERADMIN
-              </span>
+              <span className="tracking-wider">SUPERADMIN</span>
             </div>
           </div>
         </header>
 
         {/* Scrollable Dashboard Body */}
-        <main className="flex-1 overflow-y-auto p-6 lg:p-8 space-y-8">
+        <main className="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6">
           {/* TAB 1: EXECUTIVE OVERVIEW */}
           {activeTab === "overview" && (
-            <div className="space-y-8">
-              {/* Executive Atelier Command Banner */}
-              <div className="bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-[#24132f] rounded-3xl p-6 sm:p-7 text-white relative overflow-hidden shadow-xl border border-indigo-500/20">
-                <div className="absolute -top-20 -right-20 w-72 h-72 bg-gradient-to-br from-amber-400/25 via-rose-500/20 to-transparent rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute -bottom-24 -left-16 w-72 h-72 bg-gradient-to-tr from-emerald-400/20 via-sky-500/20 to-transparent rounded-full blur-3xl pointer-events-none" />
-
+            <div className="space-y-6">
+              {/* Clean Dark Summary Banner */}
+              <div className="bg-neutral-950 rounded-2xl p-6 sm:p-7 text-white relative overflow-hidden shadow-md border border-neutral-800">
                 <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                   <div className="space-y-1.5">
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-amber-300/90 block">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400 block">
                       Dashboard Overview
                     </span>
                     <h1 className="text-2xl sm:text-3xl font-serif font-black uppercase tracking-tight text-white m-0">
                       Store Management
                     </h1>
-                    <p className="text-xs sm:text-sm text-indigo-200/90 font-light max-w-xl m-0">
+                    <p className="text-xs sm:text-sm text-neutral-400 font-light max-w-xl m-0">
                       Manage{" "}
-                      <span className="text-emerald-300 font-bold">{products.length} products</span>,{" "}
-                      <span className="text-amber-300 font-bold">{orders.length} orders</span>, and{" "}
-                      <span className="text-rose-300 font-bold">{users.length} users</span> from one place.
+                      <span className="text-white font-semibold">{products.length} products</span>,{" "}
+                      <span className="text-white font-semibold">{orders.length} orders</span>, and{" "}
+                      <span className="text-white font-semibold">{users.length} users</span> from one place.
                     </p>
                   </div>
 
@@ -2784,7 +2744,7 @@ const AdminDashboardPage = ({
                         setActiveTab("products");
                         handleOpenAddProduct();
                       }}
-                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-neutral-950 text-xs font-mono font-black uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-amber-500/25 transition-all cursor-pointer active:scale-95"
+                      className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-neutral-950 text-xs font-mono font-black uppercase tracking-wider flex items-center gap-2 shadow-sm transition-all cursor-pointer active:scale-95"
                     >
                       <PlusOutlined />
                       <span>New Product</span>
@@ -2792,7 +2752,7 @@ const AdminDashboardPage = ({
                     <button
                       type="button"
                       onClick={() => setActiveTab("orders")}
-                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-emerald-500/25 transition-all cursor-pointer active:scale-95"
+                      className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer active:scale-95"
                     >
                       <ShoppingOutlined />
                       <span>Live Orders</span>
@@ -2800,36 +2760,36 @@ const AdminDashboardPage = ({
                     <button
                       type="button"
                       onClick={() => setActiveTab("analytics")}
-                      className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer active:scale-95"
+                      className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer active:scale-95"
                     >
-                      <BarChartOutlined className="text-fuchsia-300" />
+                      <BarChartOutlined />
                       <span>Analytics</span>
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* Executive KPI Metric Cards (Rich Jewel Tones) */}
+              {/* Clean KPI Metric Cards */}
               <Row gutter={[20, 20]}>
                 {/* Metric 1: Total Revenue */}
                 <Col xs={24} sm={12} lg={6}>
-                  <div className="bg-gradient-to-br from-emerald-50/90 via-teal-50/40 to-white border border-emerald-200/90 hover:border-emerald-400 rounded-2xl p-6 shadow-xs hover:shadow-xl hover:shadow-emerald-500/10 hover:-translate-y-1 transition-all duration-300 group">
+                  <div className="bg-white border border-neutral-200 hover:border-neutral-300 rounded-2xl p-6 shadow-2xs hover:shadow-md transition-all duration-300 group">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] font-extrabold text-emerald-800 uppercase tracking-widest font-mono">
+                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-mono">
                         TOTAL REVENUE
                       </span>
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xl shadow-md shadow-emerald-500/25 group-hover:scale-110 transition-transform">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/70 flex items-center justify-center text-lg">
                         <DollarOutlined />
                       </div>
                     </div>
-                    <div className="text-2xl font-black font-mono text-emerald-950 mb-2">
+                    <div className="text-2xl font-black font-mono text-neutral-950 mb-2">
                       $
                       {totalRevenue.toLocaleString(undefined, {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
                       })}
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2.5 py-1 bg-emerald-100/90 text-emerald-800 border border-emerald-200 rounded-full font-mono">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/80 rounded-full font-mono">
                       <RiseOutlined />
                       <span>+18.4% VS LAST MONTH</span>
                     </div>
@@ -2838,22 +2798,22 @@ const AdminDashboardPage = ({
 
                 {/* Metric 2: Total Orders */}
                 <Col xs={24} sm={12} lg={6}>
-                  <div className="bg-gradient-to-br from-indigo-50/90 via-purple-50/40 to-white border border-indigo-200/90 hover:border-indigo-400 rounded-2xl p-6 shadow-xs hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-1 transition-all duration-300 group">
+                  <div className="bg-white border border-neutral-200 hover:border-neutral-300 rounded-2xl p-6 shadow-2xs hover:shadow-md transition-all duration-300 group">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] font-extrabold text-indigo-800 uppercase tracking-widest font-mono">
+                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-mono">
                         TOTAL ORDERS
                       </span>
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-xl shadow-md shadow-indigo-500/25 group-hover:scale-110 transition-transform">
+                      <div className="w-10 h-10 rounded-xl bg-neutral-100 text-neutral-800 border border-neutral-200 flex items-center justify-center text-lg">
                         <ShoppingOutlined />
                       </div>
                     </div>
-                    <div className="text-2xl font-black font-mono text-indigo-950 mb-2">
+                    <div className="text-2xl font-black font-mono text-neutral-950 mb-2">
                       {orders.length}{" "}
-                      <span className="text-xs text-indigo-600 font-semibold">
+                      <span className="text-xs text-neutral-500 font-semibold">
                         Orders
                       </span>
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2.5 py-1 bg-amber-100/90 text-amber-800 border border-amber-200 rounded-full font-mono">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200/80 rounded-full font-mono">
                       <ClockCircleOutlined />
                       <span>
                         {orders.filter((o) => o.status === "pending").length}{" "}
@@ -2865,22 +2825,22 @@ const AdminDashboardPage = ({
 
                 {/* Metric 3: Active Products */}
                 <Col xs={24} sm={12} lg={6}>
-                  <div className="bg-gradient-to-br from-sky-50/90 via-cyan-50/40 to-white border border-sky-200/90 hover:border-sky-400 rounded-2xl p-6 shadow-xs hover:shadow-xl hover:shadow-sky-500/10 hover:-translate-y-1 transition-all duration-300 group">
+                  <div className="bg-white border border-neutral-200 hover:border-neutral-300 rounded-2xl p-6 shadow-2xs hover:shadow-md transition-all duration-300 group">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] font-extrabold text-sky-800 uppercase tracking-widest font-mono">
+                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-mono">
                         ACTIVE PRODUCTS
                       </span>
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center text-xl shadow-md shadow-sky-500/25 group-hover:scale-110 transition-transform">
+                      <div className="w-10 h-10 rounded-xl bg-neutral-100 text-neutral-800 border border-neutral-200 flex items-center justify-center text-lg">
                         <AppstoreOutlined />
                       </div>
                     </div>
-                    <div className="text-2xl font-black font-mono text-sky-950 mb-2">
+                    <div className="text-2xl font-black font-mono text-neutral-950 mb-2">
                       {products.length}{" "}
-                      <span className="text-xs text-sky-600 font-semibold">
+                      <span className="text-xs text-neutral-500 font-semibold">
                         Items
                       </span>
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2.5 py-1 bg-sky-100/90 text-sky-800 border border-sky-200 rounded-full font-mono">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 bg-neutral-100 text-neutral-700 border border-neutral-200 rounded-full font-mono">
                       <span>{categories.length} CATEGORIES</span>
                     </div>
                   </div>
@@ -2888,22 +2848,22 @@ const AdminDashboardPage = ({
 
                 {/* Metric 4: Fulfilled Rate */}
                 <Col xs={24} sm={12} lg={6}>
-                  <div className="bg-gradient-to-br from-rose-50/90 via-amber-50/40 to-white border border-rose-200/90 hover:border-rose-400 rounded-2xl p-6 shadow-xs hover:shadow-xl hover:shadow-rose-500/10 hover:-translate-y-1 transition-all duration-300 group">
+                  <div className="bg-white border border-neutral-200 hover:border-neutral-300 rounded-2xl p-6 shadow-2xs hover:shadow-md transition-all duration-300 group">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] font-extrabold text-rose-800 uppercase tracking-widest font-mono">
+                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-mono">
                         FULFILLMENT RATE
                       </span>
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 text-white flex items-center justify-center text-xl shadow-md shadow-rose-500/25 group-hover:scale-110 transition-transform">
+                      <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/70 flex items-center justify-center text-lg">
                         <CheckCircleOutlined />
                       </div>
                     </div>
-                    <div className="text-2xl font-black font-mono text-rose-950 mb-2">
+                    <div className="text-2xl font-black font-mono text-neutral-950 mb-2">
                       {orders.length
                         ? Math.round((completedOrders / orders.length) * 100)
                         : 100}
                       %
                     </div>
-                    <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2.5 py-1 bg-rose-100/90 text-rose-800 border border-rose-200 rounded-full font-mono">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/80 rounded-full font-mono">
                       <span>{completedOrders} DELIVERED</span>
                     </div>
                   </div>
@@ -2914,11 +2874,11 @@ const AdminDashboardPage = ({
               <Row gutter={[20, 20]}>
                 {/* Visual Chart 1: Monthly Sales Revenue Trend */}
                 <Col xs={24} lg={16}>
-                  <div className="bg-white/95 p-6 rounded-2xl border border-indigo-100 shadow-xs space-y-4">
-                    <div className="flex items-center justify-between border-b border-indigo-50 pb-4">
+                  <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-2xs space-y-4">
+                    <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
                       <div>
                         <div className="flex items-center gap-2">
-                          <BarChartOutlined className="text-indigo-600 text-base" />
+                          <BarChartOutlined className="text-neutral-700 text-base" />
                           <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
                             REVENUE & SALES TREND CHART
                           </h3>
@@ -2929,47 +2889,38 @@ const AdminDashboardPage = ({
                       </div>
                       <Tag
                         color="emerald"
-                        className="font-extrabold text-[10px] uppercase font-mono px-3 py-1 rounded-full border-emerald-300"
+                        className="font-bold text-[10px] uppercase font-mono px-3 py-1 rounded-full border-emerald-200"
                       >
-                        <RiseOutlined className="mr-1" /> +34% HIGH GROWTH
+                        <RiseOutlined className="mr-1" /> +34% GROWTH
                       </Tag>
                     </div>
 
-                    {/* SVG / Bar Visual Analytics Graph with Multi-Color Jewel Bars */}
+                    {/* Bar Visual Analytics Graph */}
                     <div className="pt-4">
                       <div className="h-48 flex items-end justify-between gap-3 px-4 pt-6 border-b border-neutral-200 pb-2">
                         {monthlySales.map((item, idx) => {
                           const heightPct = Math.round(
                             (item.revenue / maxRevenue) * 100,
                           );
-                          const barGradients = [
-                            "from-indigo-600 to-violet-400 group-hover:from-indigo-500 group-hover:to-violet-300 shadow-indigo-500/20",
-                            "from-sky-600 to-cyan-400 group-hover:from-sky-500 group-hover:to-cyan-300 shadow-sky-500/20",
-                            "from-teal-600 to-emerald-400 group-hover:from-teal-500 group-hover:to-emerald-300 shadow-teal-500/20",
-                            "from-emerald-600 to-lime-400 group-hover:from-emerald-500 group-hover:to-lime-300 shadow-emerald-500/20",
-                            "from-amber-500 to-yellow-400 group-hover:from-amber-400 group-hover:to-yellow-300 shadow-amber-500/20",
-                            "from-rose-500 to-pink-400 group-hover:from-rose-400 group-hover:to-pink-300 shadow-rose-500/20",
-                          ];
-                          const barColorClass = barGradients[idx % barGradients.length];
                           return (
                             <div
                               key={idx}
                               className="flex-1 flex flex-col items-center gap-2 group cursor-pointer relative"
                             >
                               {/* Hover Tooltip */}
-                              <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-9 bg-neutral-950 text-amber-300 text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg shadow-lg whitespace-nowrap z-20 pointer-events-none border border-amber-400/30">
+                              <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-9 bg-neutral-950 text-amber-300 text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg shadow-lg whitespace-nowrap z-20 pointer-events-none">
                                 ${item.revenue.toLocaleString()} • {item.orders}{" "}
                                 Orders
                               </div>
                               {/* Bar */}
-                              <div className="w-full bg-slate-100/80 rounded-t-xl overflow-hidden h-36 flex items-end p-0.5">
+                              <div className="w-full bg-neutral-100 rounded-t-xl overflow-hidden h-36 flex items-end p-0.5">
                                 <div
                                   style={{ height: `${heightPct}%` }}
-                                  className={`w-full bg-gradient-to-t ${barColorClass} transition-all duration-500 rounded-t-lg shadow-md`}
+                                  className="w-full bg-gradient-to-t from-neutral-900 to-neutral-600 group-hover:from-amber-500 group-hover:to-amber-400 transition-all duration-300 rounded-t-lg"
                                 ></div>
                               </div>
                               {/* Month Label */}
-                              <span className="text-[10px] font-extrabold text-neutral-700 uppercase font-mono">
+                              <span className="text-[10px] font-extrabold text-neutral-600 uppercase font-mono">
                                 {item.month}
                               </span>
                             </div>
@@ -2979,16 +2930,12 @@ const AdminDashboardPage = ({
 
                       <div className="flex items-center justify-between text-[11px] font-mono text-neutral-500 pt-3">
                         <div className="flex items-center gap-4">
-                          <span className="flex items-center gap-1.5 font-bold text-indigo-700">
-                            <span className="w-3 h-3 rounded bg-gradient-to-r from-indigo-500 to-rose-500 inline-block"></span>{" "}
+                          <span className="flex items-center gap-1.5 font-bold text-neutral-700">
+                            <span className="w-3 h-3 rounded bg-neutral-900 inline-block"></span>{" "}
                             Monthly Revenue ($)
                           </span>
-                          <span className="flex items-center gap-1.5 font-bold text-emerald-700">
-                            <span className="w-3 h-3 rounded bg-emerald-500 inline-block"></span>{" "}
-                            Order Volume
-                          </span>
                         </div>
-                        <span className="font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
+                        <span className="font-bold text-neutral-800 bg-neutral-100 px-2.5 py-0.5 rounded-full border border-neutral-200">
                           Peak Month: June ($48.9k)
                         </span>
                       </div>
@@ -2998,67 +2945,67 @@ const AdminDashboardPage = ({
 
                 {/* Visual Chart 2: Category Breakdown & Progress */}
                 <Col xs={24} lg={8}>
-                  <div className="bg-white/95 p-6 rounded-2xl border border-indigo-100 shadow-xs space-y-4 h-full flex flex-col justify-between">
+                  <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-2xs space-y-4 h-full flex flex-col justify-between">
                     <div>
-                      <div className="flex items-center gap-2 border-b border-indigo-50 pb-3 mb-4">
-                        <PieChartOutlined className="text-purple-600 text-base" />
+                      <div className="flex items-center gap-2 border-b border-neutral-100 pb-3 mb-4">
+                        <PieChartOutlined className="text-neutral-700 text-base" />
                         <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
                           CATEGORY SALES
                         </h3>
                       </div>
 
-                      <div className="space-y-4">
-                        <div className="p-2.5 rounded-xl bg-indigo-50/50 border border-indigo-100">
+                      <div className="space-y-3.5">
+                        <div>
                           <div className="flex justify-between text-xs font-bold font-mono mb-1">
-                            <span className="text-indigo-950">Suits & Outerwear</span>
-                            <span className="text-indigo-600">
+                            <span className="text-neutral-800">Suits & Outerwear</span>
+                            <span className="text-neutral-600">
                               45% ($22,014)
                             </span>
                           </div>
                           <Progress
                             percent={45}
-                            strokeColor={{ from: "#4f46e5", to: "#818cf8" }}
+                            strokeColor="#171717"
                             showInfo={false}
                             size="small"
                           />
                         </div>
 
-                        <div className="p-2.5 rounded-xl bg-purple-50/50 border border-purple-100">
+                        <div>
                           <div className="flex justify-between text-xs font-bold font-mono mb-1">
-                            <span className="text-purple-950">Silk Shirts & Apparel</span>
-                            <span className="text-purple-600">
+                            <span className="text-neutral-800">Silk Shirts & Apparel</span>
+                            <span className="text-neutral-600">
                               28% ($13,697)
                             </span>
                           </div>
                           <Progress
                             percent={28}
-                            strokeColor={{ from: "#9333ea", to: "#c084fc" }}
+                            strokeColor="#525252"
                             showInfo={false}
                             size="small"
                           />
                         </div>
 
-                        <div className="p-2.5 rounded-xl bg-amber-50/50 border border-amber-100">
+                        <div>
                           <div className="flex justify-between text-xs font-bold font-mono mb-1">
-                            <span className="text-amber-950">Footwear & Leather</span>
-                            <span className="text-amber-600">17% ($8,316)</span>
+                            <span className="text-neutral-800">Footwear & Leather</span>
+                            <span className="text-amber-700">17% ($8,316)</span>
                           </div>
                           <Progress
                             percent={17}
-                            strokeColor={{ from: "#d97706", to: "#fbbf24" }}
+                            strokeColor="#d97706"
                             showInfo={false}
                             size="small"
                           />
                         </div>
 
-                        <div className="p-2.5 rounded-xl bg-teal-50/50 border border-teal-100">
+                        <div>
                           <div className="flex justify-between text-xs font-bold font-mono mb-1">
-                            <span className="text-teal-950">Accessories & Watches</span>
-                            <span className="text-teal-600">10% ($4,893)</span>
+                            <span className="text-neutral-800">Accessories & Watches</span>
+                            <span className="text-emerald-700">10% ($4,893)</span>
                           </div>
                           <Progress
                             percent={10}
-                            strokeColor={{ from: "#0d9488", to: "#2dd4bf" }}
+                            strokeColor="#10b981"
                             showInfo={false}
                             size="small"
                           />
@@ -3066,11 +3013,11 @@ const AdminDashboardPage = ({
                       </div>
                     </div>
 
-                    <div className="bg-gradient-to-r from-amber-50 to-orange-50 p-3 rounded-xl border border-amber-200 text-[11px] font-mono font-bold text-amber-900 flex justify-between items-center mt-4">
+                    <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-200 text-[11px] font-mono font-bold text-neutral-700 flex justify-between items-center mt-4">
                       <span className="flex items-center gap-1.5">
                         <CrownOutlined className="text-amber-600" /> Top Category:
                       </span>
-                      <span className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-2.5 py-0.5 rounded-full text-[10px] shadow-xs">
+                      <span className="bg-neutral-950 text-white px-2.5 py-0.5 rounded-full text-[10px]">
                         Suits & Outerwear
                       </span>
                     </div>
@@ -3079,11 +3026,11 @@ const AdminDashboardPage = ({
               </Row>
 
               {/* Recent Orders Preview */}
-              <div className="bg-white/95 p-6 rounded-2xl border border-indigo-100 shadow-xs space-y-4">
-                <div className="flex items-center justify-between border-b border-indigo-50 pb-4">
+              <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-2xs space-y-4">
+                <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
                   <div>
                     <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
                       <span>RECENT CUSTOMER PURCHASES</span>
                     </h3>
                     <p className="text-xs text-neutral-500 font-light mt-0.5 mb-0">
@@ -3093,7 +3040,7 @@ const AdminDashboardPage = ({
                   <Button
                     onClick={() => setActiveTab("orders")}
                     size="small"
-                    className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:opacity-90 text-xs font-black border-none rounded-lg px-4 shadow-sm"
+                    className="bg-neutral-950 text-white hover:bg-neutral-800 text-xs font-bold border-none rounded-lg px-4"
                   >
                     View All Orders &rarr;
                   </Button>
@@ -3104,7 +3051,7 @@ const AdminDashboardPage = ({
                   columns={orderColumns}
                   rowKey="id"
                   pagination={false}
-                  className="rounded-xl overflow-hidden border border-indigo-100/80"
+                  className="rounded-xl overflow-hidden border border-neutral-200"
                 />
               </div>
             </div>
@@ -3431,68 +3378,68 @@ const AdminDashboardPage = ({
               {/* Summary Metric Strip */}
               <Row gutter={[16, 16]}>
                 <Col xs={12} sm={6}>
-                  <div className="bg-gradient-to-br from-indigo-50 via-white to-white border border-indigo-200/80 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
+                  <div className="bg-white border border-neutral-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-700 block">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500 block">
                         Total Accounts
                       </span>
-                      <span className="text-2xl font-black font-mono text-indigo-950">
+                      <span className="text-2xl font-black font-mono text-neutral-950">
                         {users.length}
                       </span>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg">
+                    <div className="w-10 h-10 rounded-xl bg-neutral-100 text-neutral-700 flex items-center justify-center text-lg">
                       <UserOutlined />
                     </div>
                   </div>
                 </Col>
                 <Col xs={12} sm={6}>
-                  <div className="bg-gradient-to-br from-rose-50 via-white to-white border border-rose-200/80 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
+                  <div className="bg-white border border-neutral-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-700 block">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500 block">
                         VIP Clients
                       </span>
-                      <span className="text-2xl font-black font-mono text-rose-950">
+                      <span className="text-2xl font-black font-mono text-neutral-950">
                         {users.filter((u) => !u.role || u.role === "user").length}
                       </span>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-lg">
+                    <div className="w-10 h-10 rounded-xl bg-neutral-100 text-neutral-700 flex items-center justify-center text-lg">
                       <ShoppingOutlined />
                     </div>
                   </div>
                 </Col>
                 <Col xs={12} sm={6}>
-                  <div className="bg-gradient-to-br from-amber-50 via-white to-white border border-amber-200/80 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
+                  <div className="bg-white border border-neutral-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-800 block">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500 block">
                         SuperAdmins
                       </span>
-                      <span className="text-2xl font-black font-mono text-amber-950">
+                      <span className="text-2xl font-black font-mono text-neutral-950">
                         {users.filter((u) => u.role === "admin").length}
                       </span>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">
+                    <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/70 flex items-center justify-center text-lg">
                       <CrownOutlined />
                     </div>
                   </div>
                 </Col>
                 <Col xs={12} sm={6}>
-                  <div className="bg-gradient-to-br from-sky-50 via-white to-white border border-sky-200/80 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
+                  <div className="bg-white border border-neutral-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-sky-700 block">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500 block">
                         Drivers
                       </span>
-                      <span className="text-2xl font-black font-mono text-sky-950">
+                      <span className="text-2xl font-black font-mono text-neutral-950">
                         {drivers.length}
                       </span>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg">
+                    <div className="w-10 h-10 rounded-xl bg-neutral-100 text-neutral-700 flex items-center justify-center text-lg">
                       <CarOutlined />
                     </div>
                   </div>
                 </Col>
               </Row>
 
-              <div className="bg-white p-5 sm:p-6 rounded-2xl border border-indigo-100 shadow-xs space-y-4">
+              <div className="bg-white p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-2xs space-y-4">
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -3500,7 +3447,7 @@ const AdminDashboardPage = ({
                         <h2 className="text-lg sm:text-xl font-black font-serif uppercase tracking-tight text-neutral-900 m-0">
                           USER, CLIENT & DRIVER DIRECTORY
                         </h2>
-                        <span className="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-mono font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
+                        <span className="bg-neutral-100 text-neutral-700 border border-neutral-200 text-[10px] font-mono font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
                           {filteredUsers.length} of {users.length} Users
                         </span>
                       </div>
@@ -3512,14 +3459,14 @@ const AdminDashboardPage = ({
                     <div className="flex items-center gap-2 shrink-0">
                       <Button
                         type="default"
-                        icon={<CarOutlined className="text-sky-600" />}
+                        icon={<CarOutlined />}
                         onClick={() => {
                           setEditingUser(null);
                           userForm.resetFields();
                           userForm.setFieldsValue({ role: "driver" });
                           setUserModalOpen(true);
                         }}
-                        className="bg-sky-50 hover:bg-sky-100 text-sky-900 border-sky-200 font-bold text-xs uppercase tracking-wider h-9 px-3.5 rounded-xl flex items-center justify-center gap-1.5 shadow-2xs shrink-0 cursor-pointer"
+                        className="bg-white hover:bg-neutral-100 text-neutral-800 border-neutral-300 font-bold text-xs uppercase tracking-wider h-9 px-3.5 rounded-xl flex items-center justify-center gap-1.5 shadow-2xs shrink-0 cursor-pointer"
                       >
                         <span>Register Driver</span>
                       </Button>
@@ -3533,7 +3480,7 @@ const AdminDashboardPage = ({
                           userForm.setFieldsValue({ role: "user" });
                           setUserModalOpen(true);
                         }}
-                        className="bg-gradient-to-r from-rose-500 to-pink-600 hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider h-9 px-4 rounded-xl shadow-md shadow-rose-500/20 border-none flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                        className="bg-neutral-950 hover:bg-neutral-800 text-white font-bold text-xs uppercase tracking-wider h-9 px-4 rounded-xl shadow-sm border-none flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                       >
                         <span>New Client</span>
                       </Button>
@@ -3802,7 +3749,7 @@ const AdminDashboardPage = ({
             return (
               <div className="space-y-6">
                 {/* Header */}
-                <div className="bg-white p-5 sm:p-6 rounded-2xl border border-indigo-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="bg-white p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <h2 className="text-xl font-black font-serif uppercase tracking-tight text-neutral-900 m-0">
                       REVENUE & SALES ANALYTICS
@@ -3814,7 +3761,7 @@ const AdminDashboardPage = ({
                   <Button
                     icon={<ReloadOutlined />}
                     onClick={onRefreshData}
-                    className="rounded-xl font-bold text-xs uppercase border-indigo-200 text-indigo-700 hover:text-indigo-900 hover:border-indigo-400 h-9 px-4"
+                    className="rounded-xl font-bold text-xs uppercase border-neutral-300 text-neutral-800 hover:text-black hover:border-black h-9 px-4"
                   >
                     Refresh Data
                   </Button>
@@ -3823,82 +3770,82 @@ const AdminDashboardPage = ({
                 {/* 4 KPI Cards */}
                 <Row gutter={[16, 16]}>
                   <Col xs={24} sm={12} lg={6}>
-                    <div className="bg-gradient-to-br from-emerald-50 via-teal-50/40 to-white border border-emerald-200/90 rounded-2xl p-5 shadow-2xs space-y-2">
+                    <div className="bg-white border border-neutral-200 rounded-2xl p-5 shadow-2xs space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-emerald-800 uppercase font-mono tracking-widest">
+                        <span className="text-[10px] font-bold text-neutral-500 uppercase font-mono tracking-widest">
                           Gross Revenue
                         </span>
-                        <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-sm">
+                        <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/70 flex items-center justify-center">
                           <DollarOutlined />
                         </div>
                       </div>
-                      <div className="text-2xl font-black font-mono text-emerald-950">
+                      <div className="text-2xl font-black font-mono text-neutral-950">
                         ${totalRevenue.toLocaleString(undefined, {
                           minimumFractionDigits: 2,
                           maximumFractionDigits: 2,
                         })}
                       </div>
-                      <span className="text-[11px] font-mono text-emerald-700 block">
+                      <span className="text-[11px] font-mono text-neutral-500 block">
                         From {orders.length} total orders
                       </span>
                     </div>
                   </Col>
 
                   <Col xs={24} sm={12} lg={6}>
-                    <div className="bg-gradient-to-br from-indigo-50 via-purple-50/40 to-white border border-indigo-200/90 rounded-2xl p-5 shadow-2xs space-y-2">
+                    <div className="bg-white border border-neutral-200 rounded-2xl p-5 shadow-2xs space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-indigo-800 uppercase font-mono tracking-widest">
+                        <span className="text-[10px] font-bold text-neutral-500 uppercase font-mono tracking-widest">
                           Avg Order Value
                         </span>
-                        <div className="w-9 h-9 rounded-xl bg-indigo-500 text-white flex items-center justify-center shadow-sm">
+                        <div className="w-9 h-9 rounded-xl bg-neutral-100 text-neutral-700 border border-neutral-200 flex items-center justify-center">
                           <RiseOutlined />
                         </div>
                       </div>
-                      <div className="text-2xl font-black font-mono text-indigo-950">
+                      <div className="text-2xl font-black font-mono text-neutral-950">
                         ${avgOrderValue.toFixed(2)}
                       </div>
-                      <span className="text-[11px] font-mono text-indigo-700 block">
+                      <span className="text-[11px] font-mono text-neutral-500 block">
                         Per customer checkout
                       </span>
                     </div>
                   </Col>
 
                   <Col xs={24} sm={12} lg={6}>
-                    <div className="bg-gradient-to-br from-sky-50 via-cyan-50/40 to-white border border-sky-200/90 rounded-2xl p-5 shadow-2xs space-y-2">
+                    <div className="bg-white border border-neutral-200 rounded-2xl p-5 shadow-2xs space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-sky-800 uppercase font-mono tracking-widest">
+                        <span className="text-[10px] font-bold text-neutral-500 uppercase font-mono tracking-widest">
                           Fulfillment Rate
                         </span>
-                        <div className="w-9 h-9 rounded-xl bg-sky-500 text-white flex items-center justify-center shadow-sm">
+                        <div className="w-9 h-9 rounded-xl bg-neutral-100 text-neutral-700 border border-neutral-200 flex items-center justify-center">
                           <CheckCircleOutlined />
                         </div>
                       </div>
-                      <div className="text-2xl font-black font-mono text-sky-950">
+                      <div className="text-2xl font-black font-mono text-neutral-950">
                         {fulfillmentRate}%
                       </div>
-                      <span className="text-[11px] font-mono text-sky-700 block">
+                      <span className="text-[11px] font-mono text-neutral-500 block">
                         {completedOrders} delivered orders
                       </span>
                     </div>
                   </Col>
 
                   <Col xs={24} sm={12} lg={6}>
-                    <div className="bg-gradient-to-br from-amber-50 via-yellow-50/40 to-white border border-amber-200/90 rounded-2xl p-5 shadow-2xs space-y-2">
+                    <div className="bg-white border border-neutral-200 rounded-2xl p-5 shadow-2xs space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-amber-800 uppercase font-mono tracking-widest">
+                        <span className="text-[10px] font-bold text-neutral-500 uppercase font-mono tracking-widest">
                           Inventory Value
                         </span>
-                        <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
+                        <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/70 flex items-center justify-center">
                           <AppstoreOutlined />
                         </div>
                       </div>
-                      <div className="text-2xl font-black font-mono text-amber-950">
+                      <div className="text-2xl font-black font-mono text-neutral-950">
                         ${totalInventoryValue.toLocaleString(undefined, {
                           minimumFractionDigits: 0,
                           maximumFractionDigits: 0,
                         })}
                       </div>
-                      <span className="text-[11px] font-mono text-amber-800 block">
+                      <span className="text-[11px] font-mono text-neutral-500 block">
                         Across {products.length} products
                       </span>
                     </div>
@@ -3909,10 +3856,10 @@ const AdminDashboardPage = ({
                 <Row gutter={[16, 16]}>
                   {/* Monthly Revenue Trend */}
                   <Col xs={24} lg={14}>
-                    <div className="bg-white p-6 rounded-2xl border border-indigo-100 shadow-xs space-y-4 h-full">
+                    <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-2xs space-y-4 h-full">
                       <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
                         <div className="flex items-center gap-2">
-                          <BarChartOutlined className="text-indigo-600 text-base" />
+                          <BarChartOutlined className="text-neutral-700 text-base" />
                           <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
                             6-Month Sales Trend
                           </h3>
@@ -3925,14 +3872,6 @@ const AdminDashboardPage = ({
                       <div className="h-48 flex items-end justify-between gap-3 px-2 pt-6 border-b border-neutral-200 pb-2">
                         {monthlySales.map((item, idx) => {
                           const heightPct = Math.round((item.revenue / maxRevenue) * 100);
-                          const barGradients = [
-                            "from-indigo-600 to-violet-400",
-                            "from-sky-600 to-cyan-400",
-                            "from-teal-600 to-emerald-400",
-                            "from-emerald-600 to-lime-400",
-                            "from-amber-500 to-yellow-400",
-                            "from-rose-500 to-pink-400",
-                          ];
                           return (
                             <div
                               key={idx}
@@ -3941,10 +3880,10 @@ const AdminDashboardPage = ({
                               <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-8 bg-neutral-950 text-white text-[10px] font-mono font-bold px-2 py-1 rounded-md shadow-md whitespace-nowrap z-20 pointer-events-none">
                                 ${item.revenue.toLocaleString()} ({item.orders})
                               </div>
-                              <div className="w-full bg-slate-100 rounded-t-lg overflow-hidden h-36 flex items-end p-0.5">
+                              <div className="w-full bg-neutral-100 rounded-t-lg overflow-hidden h-36 flex items-end p-0.5">
                                 <div
                                   style={{ height: `${heightPct}%` }}
-                                  className={`w-full bg-gradient-to-t ${barGradients[idx % barGradients.length]} transition-all duration-500 rounded-t-md`}
+                                  className="w-full bg-gradient-to-t from-neutral-900 to-neutral-600 group-hover:from-amber-500 group-hover:to-amber-400 transition-all duration-300 rounded-t-md"
                                 />
                               </div>
                               <span className="text-[10px] font-extrabold text-neutral-600 uppercase font-mono">
@@ -3959,9 +3898,9 @@ const AdminDashboardPage = ({
 
                   {/* Order Status & Payment Breakdown */}
                   <Col xs={24} lg={10}>
-                    <div className="bg-white p-6 rounded-2xl border border-indigo-100 shadow-xs space-y-5 h-full">
+                    <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-2xs space-y-5 h-full">
                       <div className="flex items-center gap-2 border-b border-neutral-100 pb-3">
-                        <PieChartOutlined className="text-purple-600 text-base" />
+                        <PieChartOutlined className="text-neutral-700 text-base" />
                         <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
                           Orders & Payment Breakdown
                         </h3>
@@ -3970,33 +3909,33 @@ const AdminDashboardPage = ({
                       <div className="space-y-3">
                         <div className="flex items-center justify-between text-xs font-mono">
                           <span className="font-bold text-neutral-700">Bakong KHQR</span>
-                          <span className="font-bold text-indigo-600">{bakongOrders} orders</span>
+                          <span className="font-bold text-neutral-900">{bakongOrders} orders</span>
                         </div>
                         <Progress
                           percent={orders.length ? Math.round((bakongOrders / orders.length) * 100) : 0}
-                          strokeColor="#4f46e5"
+                          strokeColor="#171717"
                           showInfo={false}
                           size="small"
                         />
 
                         <div className="flex items-center justify-between text-xs font-mono pt-1">
                           <span className="font-bold text-neutral-700">Credit / Debit Card</span>
-                          <span className="font-bold text-sky-600">{cardOrders} orders</span>
+                          <span className="font-bold text-amber-700">{cardOrders} orders</span>
                         </div>
                         <Progress
                           percent={orders.length ? Math.round((cardOrders / orders.length) * 100) : 0}
-                          strokeColor="#0284c7"
+                          strokeColor="#d97706"
                           showInfo={false}
                           size="small"
                         />
 
                         <div className="flex items-center justify-between text-xs font-mono pt-1">
                           <span className="font-bold text-neutral-700">Cash on Delivery</span>
-                          <span className="font-bold text-emerald-600">{codOrders} orders</span>
+                          <span className="font-bold text-emerald-700">{codOrders} orders</span>
                         </div>
                         <Progress
                           percent={orders.length ? Math.round((codOrders / orders.length) * 100) : 0}
-                          strokeColor="#059669"
+                          strokeColor="#10b981"
                           showInfo={false}
                           size="small"
                         />
