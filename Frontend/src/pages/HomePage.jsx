@@ -11,6 +11,10 @@ import {
   InstagramOutlined,
   LeftOutlined,
   RightOutlined,
+  GiftOutlined,
+  CrownOutlined,
+  CopyOutlined,
+  CheckOutlined,
 } from "@ant-design/icons";
 
 import HeroSlider from "../components/HeroSlider";
@@ -18,6 +22,7 @@ import ProductCard from "../components/ProductCard";
 import LuxuryLoader from "../components/LuxuryLoader";
 import RibbonGlow from "../components/RibbonGlow";
 import HoverFaqAccordion from "../components/HoverFaqAccordion";
+import Snowfall from "../components/Snowfall";
 import { getSiteContent } from "../services/siteContent";
 
 const GALLERY_ROW_1 = [
@@ -780,6 +785,42 @@ const HomePage = ({
   );
 
   const [siteContent, setSiteContent] = useState(() => getSiteContent());
+  const [snowEnabled, setSnowEnabled] = useState(true);
+  const [giftUnwrapped, setGiftUnwrapped] = useState(false);
+  const [holidayCopied, setHolidayCopied] = useState(false);
+  const [xmasTimeLeft, setXmasTimeLeft] = useState({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+    isChristmasDay: false,
+  });
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      const now = new Date();
+      const year = now.getFullYear();
+      const isDec25 = now.getMonth() === 11 && now.getDate() === 25;
+      if (isDec25) {
+        setXmasTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isChristmasDay: true });
+        return;
+      }
+      const targetYear =
+        now.getMonth() === 11 && now.getDate() > 25 ? year + 1 : year;
+      const target = new Date(targetYear, 11, 25, 0, 0, 0);
+      const diff = Math.max(0, target.getTime() - now.getTime());
+      setXmasTimeLeft({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((diff / (1000 * 60)) % 60),
+        seconds: Math.floor((diff / 1000) % 60),
+        isChristmasDay: false,
+      });
+    };
+    updateCountdown();
+    const timer = setInterval(updateCountdown, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const handleUpdate = () => {
@@ -887,9 +928,253 @@ const HomePage = ({
   ];
 
   return (
-    <div className="bg-white text-neutral-900 pb-16">
+    <div className="bg-white text-neutral-900 pb-16 relative">
+      {/* Ambient Winter Snowfall Overlay */}
+      {snowEnabled && (
+        <div className="fixed inset-0 pointer-events-none z-30 opacity-75">
+          <Snowfall
+            count={95}
+            sizeMin={1.4}
+            sizeMax={3.4}
+            speedMin={0.5}
+            speedMax={1.6}
+            wind={0.25}
+            color="#ffffff"
+          />
+        </div>
+      )}
+
       {/* 1. Animated Hero Carousel */}
       <HeroSlider onExploreCategory={onExploreCategory} />
+
+      {/* 2. Merry Christmas Atelier Celebration Showcase */}
+      <section className="relative overflow-hidden bg-[#0a1410] text-white border-y border-amber-500/25">
+        {/* Festive Snowfall inside the Holiday Showcase */}
+        {snowEnabled && (
+          <div className="absolute inset-0 pointer-events-none z-0 opacity-60">
+            <Snowfall
+              count={70}
+              sizeMin={1.2}
+              sizeMax={3.0}
+              speedMin={0.4}
+              speedMax={1.3}
+              color="#fde68a"
+            />
+          </div>
+        )}
+
+        {/* Subtle Radial Champagne & Crimson Glow */}
+        <div
+          className="absolute inset-0 pointer-events-none z-0"
+          style={{
+            background:
+              "radial-gradient(circle at 18% 20%, rgba(185, 28, 28, 0.28) 0%, transparent 48%), radial-gradient(circle at 82% 80%, rgba(217, 119, 6, 0.22) 0%, transparent 50%)",
+          }}
+        />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left: Editorial Holiday Greeting & Actions */}
+            <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-red-950/80 border border-amber-400/40 text-amber-200 text-[10px] sm:text-xs font-mono font-bold uppercase tracking-[0.25em] shadow-sm">
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                <span>JOYEUX NOËL • HOLIDAY EDITION 2026</span>
+              </div>
+
+              <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black font-serif uppercase tracking-tight leading-[1.05] text-white">
+                MERRY{" "}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-200">
+                  CHRISTMAS
+                </span>
+                <span className="block text-lg sm:text-2xl font-normal tracking-[0.22em] text-emerald-200/90 mt-2">
+                  ATELIER WINTER CELEBRATION
+                </span>
+              </h2>
+
+              <p className="text-xs sm:text-sm text-neutral-300 font-light max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                Celebrate the festive season with Maison Legacy. Every holiday
+                order arrives in our signature gold-embossed winter gift box
+                with complimentary express dispatch and seasonal atelier
+                privileges.
+              </p>
+
+              {/* Festive Actions */}
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("discount");
+                    const el = document.getElementById("products-section");
+                    if (el) el.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:brightness-110 text-neutral-950 font-mono font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-[0_10px_28px_-6px_rgba(251,191,36,0.55)] transition-all cursor-pointer active:scale-95"
+                >
+                  <GiftOutlined className="text-sm" />
+                  <span>EXPLORE HOLIDAY OFFERS</span>
+                  <ArrowRightOutlined className="text-xs" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSnowEnabled((prev) => !prev)}
+                  className="px-4 py-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white font-mono font-bold text-[11px] uppercase tracking-wider transition-all cursor-pointer"
+                >
+                  {snowEnabled ? "PAUSE SNOWFALL" : "LET IT SNOW"}
+                </button>
+              </div>
+
+              {/* 3 Festive Atelier Pillars */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4">
+                <div className="rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-3 text-left">
+                  <span className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-amber-300 block">
+                    BESPOKE WRAPPING
+                  </span>
+                  <span className="text-[11px] text-neutral-300 block mt-0.5">
+                    Complimentary wax-sealed holiday gift box
+                  </span>
+                </div>
+                <div className="rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-3 text-left">
+                  <span className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-emerald-300 block">
+                    FESTIVE DISPATCH
+                  </span>
+                  <span className="text-[11px] text-neutral-300 block mt-0.5">
+                    Priority same-day courier across Phnom Penh
+                  </span>
+                </div>
+                <div className="rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-3 text-left">
+                  <span className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-rose-300 block">
+                    WINTER CAPSULE
+                  </span>
+                  <span className="text-[11px] text-neutral-300 block mt-0.5">
+                    Limited Mulberry silk & leather editions
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Live Christmas Countdown & Interactive Gift Card */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl bg-gradient-to-b from-[#13221c] to-[#0c1310] border border-amber-400/35 p-5 sm:p-6 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)] space-y-5 relative overflow-hidden">
+                {/* Countdown Header */}
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <span className="text-[10px] font-mono font-extrabold uppercase tracking-[0.22em] text-amber-300 flex items-center gap-1.5">
+                    <CrownOutlined />
+                    <span>
+                      {xmasTimeLeft.isChristmasDay
+                        ? "CHRISTMAS DAY CELEBRATION"
+                        : "COUNTDOWN TO CHRISTMAS"}
+                    </span>
+                  </span>
+                  <span className="text-[9px] font-mono uppercase px-2 py-0.5 rounded-full bg-red-600/30 border border-red-400/40 text-red-200 font-bold">
+                    DEC 25
+                  </span>
+                </div>
+
+                {/* Live Countdown Tiles */}
+                {xmasTimeLeft.isChristmasDay ? (
+                  <div className="py-4 text-center rounded-xl bg-amber-400/10 border border-amber-300/30">
+                    <span className="font-serif text-2xl sm:text-3xl font-black text-amber-300 tracking-wider uppercase block">
+                      JOYEUX NOËL!
+                    </span>
+                    <span className="text-xs font-mono text-emerald-200 mt-1 block">
+                      Wishing you warmth, elegance & timeless style.
+                    </span>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-4 gap-2.5 text-center">
+                    {[
+                      { label: "DAYS", val: xmasTimeLeft.days },
+                      { label: "HRS", val: xmasTimeLeft.hours },
+                      { label: "MIN", val: xmasTimeLeft.minutes },
+                      { label: "SEC", val: xmasTimeLeft.seconds },
+                    ].map((unit) => (
+                      <div
+                        key={unit.label}
+                        className="rounded-xl bg-black/40 border border-white/10 py-3 px-2"
+                      >
+                        <div className="font-mono text-2xl sm:text-3xl font-black text-white leading-none">
+                          {String(unit.val).padStart(2, "0")}
+                        </div>
+                        <div className="text-[9px] font-mono font-bold tracking-[0.2em] text-amber-300/90 mt-1.5">
+                          {unit.label}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Interactive Holiday Gift Reveal */}
+                <div className="rounded-xl bg-black/35 border border-amber-400/25 p-4 text-center space-y-3">
+                  {!giftUnwrapped ? (
+                    <>
+                      <div className="w-11 h-11 rounded-full bg-gradient-to-br from-red-600 to-amber-500 text-white flex items-center justify-center mx-auto shadow-lg">
+                        <GiftOutlined className="text-xl" />
+                      </div>
+                      <div>
+                        <p className="font-serif font-bold text-sm uppercase tracking-wider text-white m-0">
+                          A FESTIVE ATELIER GIFT AWAITS
+                        </p>
+                        <p className="text-[11px] font-mono text-neutral-400 m-0 mt-1">
+                          Tap below to unwrap your seasonal greeting & holiday
+                          perk
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setGiftUnwrapped(true)}
+                        className="w-full py-2.5 px-4 rounded-xl bg-red-700 hover:bg-red-600 text-white font-mono font-extrabold text-xs uppercase tracking-widest transition-all cursor-pointer shadow-md active:scale-[0.98]"
+                      >
+                        UNWRAP HOLIDAY GREETING
+                      </button>
+                    </>
+                  ) : (
+                    <div className="space-y-2.5">
+                      <span className="text-[10px] font-mono font-extrabold uppercase tracking-[0.2em] text-emerald-300 block">
+                        SEASON&apos;S GREETINGS FROM MAISON LEGACY
+                      </span>
+                      <p className="text-xs text-neutral-200 leading-relaxed m-0">
+                        Enjoy complimentary luxury holiday gift packaging &
+                        priority dispatch on every order this Christmas season.
+                      </p>
+                      <div className="flex items-center justify-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (typeof onExploreCategory === "function") {
+                              onExploreCategory("all");
+                            } else if (typeof onNavigatePage === "function") {
+                              onNavigatePage("shop");
+                            }
+                          }}
+                          className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-black font-mono font-black text-[11px] uppercase tracking-wider transition-all cursor-pointer"
+                        >
+                          SHOP HOLIDAY COLLECTION
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText("Merry Christmas from Alexandre Luxe!");
+                            setHolidayCopied(true);
+                            setTimeout(() => setHolidayCopied(false), 2000);
+                          }}
+                          className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white font-mono font-bold text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
+                        >
+                          {holidayCopied ? (
+                            <CheckOutlined className="text-emerald-400" />
+                          ) : (
+                            <CopyOutlined />
+                          )}
+                          <span>{holidayCopied ? "SHARED" : "SHARE WISH"}</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* 3. Curated Home Product Showcase with White Luxury Background */}
       <div
