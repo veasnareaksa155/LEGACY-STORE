@@ -4356,28 +4356,66 @@ const AdminDashboardPage = ({
                 </div>
 
                 {/* Inventory Health Strip */}
-                <div className="bg-white p-5 rounded-2xl border border-indigo-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
-                      Inventory Stock Health
-                    </h3>
-                    <p className="text-xs text-neutral-500 font-light m-0">
-                      Real-time stock status across all {products.length} catalog items.
-                    </p>
+                <div className="bg-white p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-2xs space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
+                        Inventory Stock Health
+                      </h3>
+                      <p className="text-xs text-neutral-500 font-light m-0 mt-0.5">
+                        Stock availability across {products.length} catalog items.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center divide-x divide-neutral-200 font-mono">
+                      <div className="pr-5">
+                        <div className="text-[10px] uppercase tracking-wider text-neutral-500">
+                          In Stock
+                        </div>
+                        <div className="text-lg font-bold text-neutral-950 tabular-nums mt-0.5">
+                          {inStockCount}
+                        </div>
+                      </div>
+                      <div className="px-5">
+                        <div className="text-[10px] uppercase tracking-wider text-neutral-500">
+                          Low Stock
+                        </div>
+                        <div className={`text-lg font-bold tabular-nums mt-0.5 ${lowStockCount > 0 ? "text-amber-600" : "text-neutral-400"}`}>
+                          {lowStockCount}
+                        </div>
+                      </div>
+                      <div className="pl-5">
+                        <div className="text-[10px] uppercase tracking-wider text-neutral-500">
+                          Out of Stock
+                        </div>
+                        <div className={`text-lg font-bold tabular-nums mt-0.5 ${outOfStockCount > 0 ? "text-red-600" : "text-neutral-400"}`}>
+                          {outOfStockCount}
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-mono font-bold">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      In Stock: {inStockCount}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-mono font-bold">
-                      <span className="w-2 h-2 rounded-full bg-amber-500" />
-                      Low Stock: {lowStockCount}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 text-xs font-mono font-bold">
-                      <span className="w-2 h-2 rounded-full bg-rose-500" />
-                      Out of Stock: {outOfStockCount}
-                    </span>
+
+                  {/* Segmented Stock Ratio Bar */}
+                  <div className="w-full h-2 bg-neutral-100 rounded-full overflow-hidden flex">
+                    {products.length > 0 && (
+                      <>
+                        <div
+                          style={{ width: `${(inStockCount / products.length) * 100}%` }}
+                          className="h-full bg-neutral-900 transition-all"
+                          title={`In Stock: ${inStockCount}`}
+                        />
+                        <div
+                          style={{ width: `${(lowStockCount / products.length) * 100}%` }}
+                          className="h-full bg-amber-500 transition-all"
+                          title={`Low Stock: ${lowStockCount}`}
+                        />
+                        <div
+                          style={{ width: `${(outOfStockCount / products.length) * 100}%` }}
+                          className="h-full bg-red-500 transition-all"
+                          title={`Out of Stock: ${outOfStockCount}`}
+                        />
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
