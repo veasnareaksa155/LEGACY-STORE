@@ -691,65 +691,74 @@ const UserAccountPage = ({
               </div>
             </div>
 
-            {/* Right: 4 Vibrant Colored Luxury Stat Metric Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-3.5 w-full xl:w-auto mt-2 xl:mt-0">
-              {/* Card 1: Purchases (Royal Sapphire Blue) */}
-              <div className="bg-gradient-to-br from-blue-50/90 via-sky-50/40 to-white border border-blue-200/90 hover:border-blue-300 rounded-2xl p-4 text-center shadow-2xs hover:shadow-md transition-all group min-w-[115px]">
-                <span className="text-[9.5px] font-mono font-extrabold tracking-widest text-blue-800 uppercase block mb-1">
-                  PURCHASES
-                </span>
-                <span className="text-2xl sm:text-3xl font-mono font-black text-blue-950 block leading-tight my-0.5">
-                  {stats.totalOrders}
-                </span>
-                <span className="inline-flex items-center gap-1 bg-blue-100/90 text-blue-800 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full mt-1.5">
-                  <ShoppingOutlined className="text-[10px]" />
-                  <span>Orders</span>
-                </span>
-              </div>
-
-              {/* Card 2: Total Value (Imperial Amber Gold) */}
-              <div className="bg-gradient-to-br from-amber-50/90 via-yellow-50/40 to-white border border-amber-200/90 hover:border-amber-300 rounded-2xl p-4 text-center shadow-2xs hover:shadow-md transition-all group min-w-[115px]">
-                <span className="text-[9.5px] font-mono font-extrabold tracking-widest text-amber-800 uppercase block mb-1">
-                  TOTAL VALUE
-                </span>
-                <span className="text-2xl sm:text-3xl font-mono font-black text-amber-600 block leading-tight my-0.5">
-                  ${stats.totalSpent}
-                </span>
-                <span className="inline-flex items-center gap-1 bg-amber-100/90 text-amber-900 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full mt-1.5">
-                  <DollarOutlined className="text-[10px]" />
-                  <span>Invested</span>
-                </span>
-              </div>
-
-              {/* Card 3: Deliveries (Vivid Emerald Green Active) */}
-              <div className="bg-gradient-to-br from-emerald-50/90 via-teal-50/40 to-white border border-emerald-200/90 hover:border-emerald-300 rounded-2xl p-4 text-center shadow-2xs hover:shadow-md transition-all group min-w-[115px]">
-                <span className="text-[9.5px] font-mono font-extrabold tracking-widest text-emerald-800 uppercase block mb-1">
-                  DELIVERIES
-                </span>
-                <span className="text-2xl sm:text-3xl font-mono font-black text-emerald-700 block leading-tight my-0.5">
-                  {stats.activeCount}
-                </span>
-                <span className="inline-flex items-center gap-1.5 bg-emerald-100/90 text-emerald-900 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full mt-1.5">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-600"></span>
+            {/* Right: Clean Editorial Account Metrics */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full xl:w-auto mt-2 xl:mt-0">
+              {/* Card 1: Orders */}
+              <div className="bg-white border border-neutral-200 hover:border-neutral-300 rounded-xl p-4 text-left transition-colors min-w-[138px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium tracking-wider text-neutral-500 uppercase">
+                    Orders
                   </span>
-                  <span>In Transit</span>
-                </span>
+                  <ShoppingOutlined className="text-neutral-400 text-xs" />
+                </div>
+                <div className="text-2xl font-semibold tracking-tight text-neutral-950 tabular-nums mt-2.5 leading-none">
+                  {stats.totalOrders}
+                </div>
+                <div className="text-[11px] text-neutral-500 mt-2">
+                  Total purchases
+                </div>
               </div>
 
-              {/* Card 4: Wishlist (Haute Crimson Rose) */}
-              <div className="bg-gradient-to-br from-rose-50/90 via-pink-50/40 to-white border border-rose-200/90 hover:border-rose-300 rounded-2xl p-4 text-center shadow-2xs hover:shadow-md transition-all group min-w-[115px]">
-                <span className="text-[9.5px] font-mono font-extrabold tracking-widest text-rose-800 uppercase block mb-1">
-                  WISHLIST
-                </span>
-                <span className="text-2xl sm:text-3xl font-mono font-black text-rose-600 block leading-tight my-0.5">
+              {/* Card 2: Total Spend */}
+              <div className="bg-white border border-neutral-200 hover:border-neutral-300 rounded-xl p-4 text-left transition-colors min-w-[138px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium tracking-wider text-neutral-500 uppercase">
+                    Total Spend
+                  </span>
+                  <DollarOutlined className="text-neutral-400 text-xs" />
+                </div>
+                <div className="text-2xl font-semibold tracking-tight text-neutral-950 tabular-nums mt-2.5 leading-none">
+                  ${stats.totalSpent}
+                </div>
+                <div className="text-[11px] text-neutral-500 mt-2">
+                  Lifetime value
+                </div>
+              </div>
+
+              {/* Card 3: Active Deliveries */}
+              <div className="bg-white border border-neutral-200 hover:border-neutral-300 rounded-xl p-4 text-left transition-colors min-w-[138px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium tracking-wider text-neutral-500 uppercase">
+                    In Transit
+                  </span>
+                  {stats.activeCount > 0 ? (
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  ) : (
+                    <span className="w-2 h-2 rounded-full bg-neutral-300" />
+                  )}
+                </div>
+                <div className="text-2xl font-semibold tracking-tight text-neutral-950 tabular-nums mt-2.5 leading-none">
+                  {stats.activeCount}
+                </div>
+                <div className="text-[11px] text-neutral-500 mt-2">
+                  Active deliveries
+                </div>
+              </div>
+
+              {/* Card 4: Saved Wishlist */}
+              <div className="bg-white border border-neutral-200 hover:border-neutral-300 rounded-xl p-4 text-left transition-colors min-w-[138px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium tracking-wider text-neutral-500 uppercase">
+                    Wishlist
+                  </span>
+                  <HeartFilled className="text-neutral-400 text-xs" />
+                </div>
+                <div className="text-2xl font-semibold tracking-tight text-neutral-950 tabular-nums mt-2.5 leading-none">
                   {stats.wishlistCount}
-                </span>
-                <span className="inline-flex items-center gap-1 bg-rose-100/90 text-rose-800 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full mt-1.5">
-                  <HeartFilled className="text-[10px] text-rose-500" />
-                  <span>Saved</span>
-                </span>
+                </div>
+                <div className="text-[11px] text-neutral-500 mt-2">
+                  Saved pieces
+                </div>
               </div>
             </div>
 
