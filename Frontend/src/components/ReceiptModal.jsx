@@ -240,8 +240,8 @@ const ReceiptModal = ({ open, onClose, order }) => {
             ${stylesHtml}
             <style>
               @page {
-                size: portrait;
-                margin: 6mm 10mm;
+                size: A4 portrait;
+                margin: 8mm;
               }
               *, *::before, *::after {
                 box-sizing: border-box !important;
@@ -255,7 +255,8 @@ const ReceiptModal = ({ open, onClose, order }) => {
                 background: #ffffff !important;
                 background-color: #ffffff !important;
                 margin: 0 !important;
-                padding: 12px 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
                 font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
                 color: #111111 !important;
                 opacity: 1 !important;
@@ -264,27 +265,23 @@ const ReceiptModal = ({ open, onClose, order }) => {
               .font-serif { font-family: 'Cinzel', Georgia, serif !important; }
               .font-mono { font-family: 'JetBrains Mono', monospace !important; }
               .font-sans { font-family: 'Plus Jakarta Sans', sans-serif !important; }
-              
-              /* Self-Contained Layout Styles */
-              .flex { display: flex !important; }
-              .flex-col { flex-direction: column !important; }
-              .items-center { align-items: center !important; }
-              .items-start { align-items: flex-start !important; }
-              .justify-between { justify-content: space-between !important; }
-              .justify-center { justify-content: center !important; }
-              .grid { display: grid !important; }
-              .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
-              .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-              .w-full { width: 100% !important; }
-              .max-w-lg { max-width: 32rem !important; }
-              .truncate { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
-              
-              /* Printable Root Ticket */
+
+              /* Center wrapper on the page */
+              .receipt-print-page-wrapper {
+                width: 100% !important;
+                min-height: 96vh !important;
+                display: flex !important;
+                justify-content: center !important;
+                align-items: center !important;
+                padding: 8px 0 !important;
+              }
+
+              /* Printable Root Ticket - matches desktop modal view */
               .receipt-ticket-printable-root {
                 display: block !important;
                 visibility: visible !important;
                 width: 100% !important;
-                max-width: 580px !important;
+                max-width: 600px !important;
                 margin: 0 auto !important;
                 background: #faf8f5 !important;
                 background-color: #faf8f5 !important;
@@ -295,7 +292,42 @@ const ReceiptModal = ({ open, onClose, order }) => {
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
               }
-              
+
+              /* Force desktop 2-column & row layout in print regardless of @page pixel width */
+              .receipt-header-row {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: flex-start !important;
+                justify-content: space-between !important;
+                text-align: left !important;
+              }
+              .receipt-brand-lockup {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                text-align: left !important;
+              }
+              .receipt-header-right {
+                text-align: right !important;
+              }
+              .receipt-patron-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 14px !important;
+              }
+              .receipt-patron-right {
+                border-left: 1px solid #d4d0c8 !important;
+                padding-left: 14px !important;
+              }
+
+              /* Compact vertical rhythm slightly so ticket fits cleanly on 1 single A4 page */
+              .receipt-paper-body {
+                padding: 20px 28px !important;
+              }
+              .receipt-paper-body > * + * {
+                margin-top: 16px !important;
+              }
+
               /* Paper notches */
               .receipt-ticket-printable-root [class*="-left-9"],
               .receipt-ticket-printable-root [class*="-right-9"] {
@@ -303,7 +335,7 @@ const ReceiptModal = ({ open, onClose, order }) => {
                 border-color: #d4d0c8 !important;
                 box-shadow: none !important;
               }
-              
+
               img {
                 max-width: 100% !important;
                 -webkit-print-color-adjust: exact !important;
@@ -326,7 +358,7 @@ const ReceiptModal = ({ open, onClose, order }) => {
             </style>
           </head>
           <body>
-            <div style="width: 100%; display: flex; justify-content: center; align-items: flex-start; padding: 10px 0;">
+            <div class="receipt-print-page-wrapper">
               ${ticketEl.outerHTML}
             </div>
           </body>
@@ -491,7 +523,7 @@ const ReceiptModal = ({ open, onClose, order }) => {
 
           {/* Main Paper Content Area */}
           <div
-            className="bg-[#faf8f5] text-neutral-900 px-6 sm:px-9 py-6 sm:py-8 space-y-6 relative overflow-hidden font-sans"
+            className="receipt-paper-body bg-[#faf8f5] text-neutral-900 px-6 sm:px-9 py-6 sm:py-8 space-y-6 relative overflow-hidden font-sans"
             style={{
               backgroundImage:
                 "radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.02) 0%, transparent 80%)",
@@ -506,9 +538,9 @@ const ReceiptModal = ({ open, onClose, order }) => {
 
             {/* 1. Header: Brand Crest, Parisian Atelier & POS Metadata */}
             <div className="border-b border-dashed border-neutral-300 pb-5 relative">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4 text-center sm:text-left">
+              <div className="receipt-header-row flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4 text-center sm:text-left">
                 {/* Brand Logo & Address */}
-                <div className="flex flex-col sm:flex-row items-center gap-3.5">
+                <div className="receipt-brand-lockup flex flex-col sm:flex-row items-center gap-3.5">
                   <img
                     src="/images/LOGO.png"
                     alt="LEGACY"
@@ -528,7 +560,7 @@ const ReceiptModal = ({ open, onClose, order }) => {
                 </div>
 
                 {/* Right: Tax Receipt Label & Timestamp */}
-                <div className="sm:text-right font-mono">
+                <div className="receipt-header-right sm:text-right font-mono">
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-neutral-900 text-white text-[9px] font-extrabold uppercase tracking-wider mb-1.5 shadow-2xs">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                     <span>TAX INVOICE / RECEIPT</span>
@@ -548,7 +580,7 @@ const ReceiptModal = ({ open, onClose, order }) => {
 
             {/* 2. Client Patron & Fulfillment Dossier Box */}
             <div className="bg-[#f2efe9] rounded-xl border border-neutral-300/80 p-3.5 sm:p-4 text-xs font-mono relative">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="receipt-patron-grid grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {/* Left: Patron Info */}
                 <div>
                   <span className="text-[8.5px] font-extrabold uppercase tracking-[0.2em] text-neutral-500 block mb-1">
@@ -571,7 +603,7 @@ const ReceiptModal = ({ open, onClose, order }) => {
                 </div>
 
                 {/* Right: Delivery & Payment Details */}
-                <div className="sm:border-l sm:border-neutral-300 sm:pl-3.5">
+                <div className="receipt-patron-right sm:border-l sm:border-neutral-300 sm:pl-3.5">
                   <span className="text-[8.5px] font-extrabold uppercase tracking-[0.2em] text-neutral-500 block mb-1">
                     DESTINATION & SETTLEMENT
                   </span>
