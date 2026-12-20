@@ -311,35 +311,44 @@ export const fetchCategories = async () => {
 
 export const createCategory = async (categoryData) => {
   try {
-    return await requestFetch("/categories", {
+    const result = await requestFetch("/categories", {
       method: "POST",
       body: JSON.stringify(categoryData),
     });
+    clearCategoryCache();
+    return result;
   } catch (error) {
     const response = await api.post("/categories", categoryData);
+    clearCategoryCache();
     return response.data;
   }
 };
 
 export const updateCategory = async (id, categoryData) => {
   try {
-    return await requestFetch(`/categories/${id}`, {
+    const result = await requestFetch(`/categories/${id}`, {
       method: "PUT",
       body: JSON.stringify(categoryData),
     });
+    clearCategoryCache();
+    return result;
   } catch (error) {
     const response = await api.put(`/categories/${id}`, categoryData);
+    clearCategoryCache();
     return response.data;
   }
 };
 
 export const deleteCategory = async (id) => {
   try {
-    return await requestFetch(`/categories/${id}`, {
+    const result = await requestFetch(`/categories/${id}`, {
       method: "DELETE",
     });
+    clearCategoryCache();
+    return result;
   } catch (error) {
     const response = await api.delete(`/categories/${id}`);
+    clearCategoryCache();
     return response.data;
   }
 };

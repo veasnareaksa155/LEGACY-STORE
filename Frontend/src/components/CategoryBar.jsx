@@ -39,12 +39,21 @@ const CategoryBar = ({
     setIsFocused(true);
   };
 
-  const options = [
-    { label: "ALL PRODUCTS", value: "all" },
-    { label: "SHIRTS", value: "shirt" },
-    { label: "T-SHIRTS", value: "t-shirt" },
-    { label: "SHOES", value: "shoes" },
-  ];
+  const options =
+    Array.isArray(categories) && categories.length > 0
+      ? [
+          { label: "ALL PRODUCTS", value: "all" },
+          ...categories.map((cat) => ({
+            label: String(cat.name || cat.slug || "CATEGORY").toUpperCase(),
+            value: String(cat.slug || cat.id || cat.name || "").toLowerCase(),
+          })),
+        ]
+      : [
+          { label: "ALL PRODUCTS", value: "all" },
+          { label: "SHIRTS", value: "shirt" },
+          { label: "T-SHIRTS", value: "t-shirt" },
+          { label: "SHOES", value: "shoes" },
+        ];
 
   // Close dropdown on outside click
   useEffect(() => {
