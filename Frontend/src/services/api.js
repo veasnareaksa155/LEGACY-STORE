@@ -954,4 +954,26 @@ export const markContactConversationRead = async (conversationKey) => {
   }
 };
 
+export const deleteAdminContactConversation = async (conversationKey) => {
+  const url = `/admin/contact/conversations/${encodeURIComponent(conversationKey)}`;
+  try {
+    return await requestFetch(url, { method: "DELETE" });
+  } catch (error) {
+    const response = await api.delete(url);
+    return response.data;
+  }
+};
+
+export const clearUserContactThread = async (email) => {
+  if (!email) return null;
+  const clean = email.trim().toLowerCase();
+  const url = `/contact/messages?email=${encodeURIComponent(clean)}`;
+  try {
+    return await requestFetch(url, { method: "DELETE" });
+  } catch (error) {
+    const response = await api.delete(url);
+    return response.data;
+  }
+};
+
 export default api;

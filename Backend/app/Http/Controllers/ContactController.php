@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContactMessage;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
@@ -137,6 +138,24 @@ class ContactController extends Controller
         }
 
         $conversations = array_values($grouped);
+
+        // Enrich with registered user profile avatars
+        $emails = array_filter(array_map(fn($c) => $c['customer_email'] ?? null, $conversations));
+        $avatarMap = [];
+        if (!empty($emails)) {
+            $users = User::whereIn('email', $emails)->get(['email', 'avatar']);
+            foreach ($users as $u) {
+                if (!empty($u->avatar)) {
+                    $avatarMap[strtolower(trim($u->email))] = $u->avatar;
+                }
+            }
+        }
+        foreach ($conversations as &$conv) {
+            $emailKey = strtolower(trim($conv['customer_email'] ?? ''));
+            $conv['customer_avatar'] = $avatarMap[$emailKey] ?? null;
+        }
+        unset($conv);
+
         usort($conversations, function ($a, $b) {
             return strcmp($b['updated_at'] ?? '', $a['updated_at'] ?? '');
         });
@@ -198,5 +217,35 @@ class ContactController extends Controller
             ->update(['is_read' => true]);
 
         return response()->json(['status' => 'success']);
+    }
+
+    /**
+     * User: clear their own chat history by email.
+     */
+    public function clearUserThread(Request $request)
+    {
+        $this->ensureTableExists();
+
+        $email = strtolower(trim((string) ($request->query('email') ?: $request->input('email', ''))));
+        if (empty($email)) {
+            return response()->json(['status' => 'error', 'message' => 'Email is required'], 422);
+        }
+
+        ContactMessage::where('conversation_key', $email)->delete();
+
+        return response()->json(['status' => 'success', 'message' => 'Chat history cleared']);
+    }
+
+    /**
+     * Admin: delete/clear an entire client conversation.
+     */
+    public function clearConversation(string $key)
+    {
+        $this->ensureTableExists();
+
+        $cleanKey = strtolower(trim(urldecode($key)));
+        ContactMessage::where('conversation_key', $cleanKey)->delete();
+
+        return response()->json(['status' => 'success', 'message' => 'Conversation deleted']);
     }
 }

@@ -1,12 +1,17 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Input, Button, notification } from "antd";
+import { Input, Button, Popconfirm, notification } from "antd";
 import {
   MessageOutlined,
   CloseOutlined,
   SendOutlined,
   CustomerServiceOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons";
-import { sendContactMessage, fetchUserContactThread } from "../services/api";
+import {
+  sendContactMessage,
+  fetchUserContactThread,
+  clearUserContactThread,
+} from "../services/api";
 
 const FloatingChatWidget = ({ currentUser = null }) => {
   const [open, setOpen] = useState(false);
@@ -119,6 +124,33 @@ const FloatingChatWidget = ({ currentUser = null }) => {
     }
   };
 
+  const userAvatar = currentUser?.avatar || currentUser?.avatar_url || null;
+  const userInitial = String(chatName || currentUser?.name || "U")
+    .trim()
+    .charAt(0)
+    .toUpperCase();
+
+  const handleClearChat = async () => {
+    if (!chatEmail) return;
+    try {
+      await clearUserContactThread(chatEmail);
+      setMessages([]);
+      lastSeenAdminCountRef.current = 0;
+      setUnreadAdminCount(0);
+      notification.success({
+        message: "CHAT CLEARED",
+        description: "Your chat history has been deleted.",
+        placement: "bottomRight",
+      });
+    } catch {
+      notification.error({
+        message: "CLEAR FAILED",
+        description: "Could not clear chat history.",
+        placement: "bottomRight",
+      });
+    }
+  };
+
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
       {/* Chat Popup Window */}
@@ -140,14 +172,35 @@ const FloatingChatWidget = ({ currentUser = null }) => {
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close chat"
-              className="w-7 h-7 rounded-full bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <CloseOutlined className="text-xs" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              {chatEmail && messages.length > 0 && (
+                <Popconfirm
+                  title="Clear chat history?"
+                  description="This will delete all messages in this chat."
+                  onConfirm={handleClearChat}
+                  okText="Clear"
+                  okButtonProps={{ danger: true }}
+                  cancelText="Cancel"
+                >
+                  <button
+                    type="button"
+                    aria-label="Clear chat"
+                    title="Clear chat"
+                    className="w-7 h-7 rounded-full bg-neutral-900 hover:bg-red-600/90 text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <DeleteOutlined className="text-xs" />
+                  </button>
+                </Popconfirm>
+              )}
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close chat"
+                className="w-7 h-7 rounded-full bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <CloseOutlined className="text-xs" />
+              </button>
+            </div>
           </div>
 
           {/* Body */}
@@ -193,17 +246,32 @@ const FloatingChatWidget = ({ currentUser = null }) => {
                     return (
                       <div
                         key={m.id}
-                        className={`flex flex-col ${isAdmin ? "items-start" : "items-end"}`}
+                        className={`flex items-end gap-2 ${isAdmin ? "flex-row" : "flex-row-reverse"}`}
                       >
+                        {isAdmin ? (
+                          <div className="w-6 h-6 rounded-full bg-neutral-950 text-amber-400 border border-amber-400/40 flex items-center justify-center text-[9px] font-serif font-bold shrink-0 mb-0.5">
+                            A
+                          </div>
+                        ) : userAvatar ? (
+                          <img
+                            src={userAvatar}
+                            alt={chatName || "You"}
+                            className="w-6 h-6 rounded-full object-cover border border-neutral-300 shrink-0 mb-0.5"
+                          />
+                        ) : (
+                          <div className="w-6 h-6 rounded-full bg-neutral-200 text-neutral-800 flex items-center justify-center text-[9px] font-serif font-bold shrink-0 mb-0.5">
+                            {userInitial}
+                          </div>
+                        )}
                         <div
-                          className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${
+                          className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${
                             isAdmin
-                              ? "bg-white text-neutral-900 border border-neutral-200 rounded-tl-xs shadow-2xs"
-                              : "bg-neutral-950 text-white rounded-tr-xs"
+                              ? "bg-white text-neutral-900 border border-neutral-200 rounded-bl-xs shadow-2xs"
+                              : "bg-neutral-950 text-white rounded-br-xs"
                           }`}
                         >
                           <div className="text-[9px] font-mono font-bold uppercase opacity-60 mb-0.5">
-                            {isAdmin ? "Admin" : "You"}
+                            {isAdmin ? "Admin" : chatName || "You"}
                           </div>
                           <div className="whitespace-pre-wrap break-words">{m.message}</div>
                         </div>

@@ -97,6 +97,7 @@ import {
   fetchAdminContactConversations,
   sendAdminContactReply,
   markContactConversationRead,
+  deleteAdminContactConversation,
 } from "../services/api";
 import {
   uploadToCloudinary,
@@ -3913,17 +3914,49 @@ const AdminDashboardPage = ({
                         filteredConversations.map((conv) => {
                           const isSelected =
                             activeConv?.conversation_key === conv.conversation_key;
+                          const matchedUser = users.find(
+                            (u) =>
+                              String(u.email || "").toLowerCase() ===
+                              String(conv.customer_email || "").toLowerCase(),
+                          );
+                          const avatarSrc =
+                            conv.customer_avatar ||
+                            matchedUser?.avatar ||
+                            matchedUser?.avatar_url ||
+                            null;
+                          const initial = String(conv.customer_name || "C")
+                            .trim()
+                            .charAt(0)
+                            .toUpperCase();
+
                           return (
                             <button
                               key={conv.conversation_key}
                               type="button"
                               onClick={() => handleSelectConversation(conv)}
-                              className={`w-full text-left p-4 transition-colors cursor-pointer flex items-start justify-between gap-3 ${
+                              className={`w-full text-left p-3.5 transition-colors cursor-pointer flex items-start justify-between gap-3 ${
                                 isSelected
                                   ? "bg-neutral-950 text-white"
                                   : "hover:bg-neutral-50 text-neutral-900"
                               }`}
                             >
+                              {avatarSrc ? (
+                                <img
+                                  src={avatarSrc}
+                                  alt={conv.customer_name}
+                                  className="w-10 h-10 rounded-full object-cover border border-neutral-300 shrink-0"
+                                />
+                              ) : (
+                                <div
+                                  className={`w-10 h-10 rounded-full flex items-center justify-center font-serif font-bold text-sm shrink-0 border ${
+                                    isSelected
+                                      ? "bg-neutral-800 text-amber-400 border-neutral-700"
+                                      : "bg-neutral-100 text-neutral-800 border-neutral-200"
+                                  }`}
+                                >
+                                  {initial}
+                                </div>
+                              )}
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2">
                                   <span className="font-bold text-xs truncate">
@@ -3943,7 +3976,7 @@ const AdminDashboardPage = ({
                                   {conv.customer_email}
                                 </div>
                                 <div
-                                  className={`text-xs truncate mt-1.5 ${
+                                  className={`text-xs truncate mt-1 ${
                                     isSelected ? "text-neutral-200" : "text-neutral-600"
                                   }`}
                                 >
@@ -3952,9 +3985,7 @@ const AdminDashboardPage = ({
                                 </div>
                               </div>
                               <span
-                                className={`text-[10px] font-mono shrink-0 ${
-                                  isSelected ? "text-neutral-400" : "text-neutral-400"
-                                }`}
+                                className="text-[10px] font-mono shrink-0 text-neutral-400"
                               >
                                 {conv.updated_at
                                   ? new Date(conv.updated_at).toLocaleTimeString([], {
@@ -3982,62 +4013,160 @@ const AdminDashboardPage = ({
                     ) : (
                       <>
                         {/* Chat Header */}
-                        <div className="p-4 sm:px-6 bg-white border-b border-neutral-200 flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <div className="font-serif font-bold text-sm uppercase tracking-wider text-neutral-950">
-                              {activeConv.customer_name}
-                            </div>
-                            <div className="text-[11px] font-mono text-neutral-500">
-                              {activeConv.customer_email}
-                              {activeConv.phone ? ` • ${activeConv.phone}` : ""}
-                            </div>
-                          </div>
-                          {activeConv.topic && (
-                            <Tag className="font-mono text-[10px] uppercase m-0">
-                              {activeConv.topic}
-                            </Tag>
-                          )}
-                        </div>
+                        {(() => {
+                          const matchedActiveUser = users.find(
+                            (u) =>
+                              String(u.email || "").toLowerCase() ===
+                              String(activeConv.customer_email || "").toLowerCase(),
+                          );
+                          const activeAvatar =
+                            activeConv.customer_avatar ||
+                            matchedActiveUser?.avatar ||
+                            matchedActiveUser?.avatar_url ||
+                            null;
+                          const activeInitial = String(activeConv.customer_name || "C")
+                            .trim()
+                            .charAt(0)
+                            .toUpperCase();
 
-                        {/* Chat Messages */}
-                        <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-3 max-h-[380px]">
-                          {(activeConv.messages || []).map((m) => {
-                            const isAdmin = m.sender_role === "admin";
-                            return (
-                              <div
-                                key={m.id}
-                                className={`flex flex-col ${
-                                  isAdmin ? "items-end" : "items-start"
-                                }`}
-                              >
-                                <div
-                                  className={`max-w-[78%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
-                                    isAdmin
-                                      ? "bg-neutral-950 text-white rounded-tr-xs"
-                                      : "bg-white text-neutral-900 border border-neutral-200 rounded-tl-xs shadow-2xs"
-                                  }`}
-                                >
-                                  <div className="text-[10px] font-mono font-bold uppercase tracking-wider opacity-65 mb-1">
-                                    {isAdmin ? "Admin (You)" : activeConv.customer_name}
-                                  </div>
-                                  <div className="whitespace-pre-wrap break-words">
-                                    {m.message}
+                          const handleDeleteConversation = async () => {
+                            try {
+                              await deleteAdminContactConversation(activeConv.conversation_key);
+                              setContactConversations((prev) =>
+                                prev.filter(
+                                  (c) => c.conversation_key !== activeConv.conversation_key,
+                                ),
+                              );
+                              setSelectedConversationKey(null);
+                              notification.success({
+                                message: "CHAT DELETED",
+                                description: `Cleared conversation with ${activeConv.customer_name}.`,
+                                placement: "bottomRight",
+                              });
+                            } catch {
+                              notification.error({
+                                message: "DELETE FAILED",
+                                description: "Could not delete conversation.",
+                                placement: "bottomRight",
+                              });
+                            }
+                          };
+
+                          return (
+                            <>
+                              <div className="p-4 sm:px-6 bg-white border-b border-neutral-200 flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex items-center gap-3">
+                                  {activeAvatar ? (
+                                    <img
+                                      src={activeAvatar}
+                                      alt={activeConv.customer_name}
+                                      className="w-10 h-10 rounded-full object-cover border border-neutral-300 shrink-0"
+                                    />
+                                  ) : (
+                                    <div className="w-10 h-10 rounded-full bg-neutral-950 text-amber-400 flex items-center justify-center font-serif font-bold text-sm shrink-0">
+                                      {activeInitial}
+                                    </div>
+                                  )}
+                                  <div>
+                                    <div className="font-serif font-bold text-sm uppercase tracking-wider text-neutral-950">
+                                      {activeConv.customer_name}
+                                    </div>
+                                    <div className="text-[11px] font-mono text-neutral-500">
+                                      {activeConv.customer_email}
+                                      {activeConv.phone ? ` • ${activeConv.phone}` : ""}
+                                    </div>
                                   </div>
                                 </div>
-                                <span className="text-[10px] font-mono text-neutral-400 mt-1 px-1">
-                                  {m.created_at
-                                    ? new Date(m.created_at).toLocaleString([], {
-                                        month: "short",
-                                        day: "numeric",
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                      })
-                                    : ""}
-                                </span>
+                                <div className="flex items-center gap-2">
+                                  {activeConv.topic && (
+                                    <Tag className="font-mono text-[10px] uppercase m-0">
+                                      {activeConv.topic}
+                                    </Tag>
+                                  )}
+                                  <Popconfirm
+                                    title="Delete this chat?"
+                                    description="All messages in this conversation will be permanently removed."
+                                    onConfirm={handleDeleteConversation}
+                                    okText="Delete"
+                                    okButtonProps={{ danger: true }}
+                                    cancelText="Cancel"
+                                  >
+                                    <Button
+                                      danger
+                                      size="small"
+                                      icon={<DeleteOutlined />}
+                                      className="rounded-lg font-mono font-bold text-[10px] uppercase"
+                                    >
+                                      Clear Chat
+                                    </Button>
+                                  </Popconfirm>
+                                </div>
                               </div>
-                            );
-                          })}
-                        </div>
+
+                              {/* Chat Messages */}
+                              <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-3.5 max-h-[380px]">
+                                {(activeConv.messages || []).map((m) => {
+                                  const isAdmin = m.sender_role === "admin";
+                                  return (
+                                    <div
+                                      key={m.id}
+                                      className={`flex items-end gap-2.5 ${
+                                        isAdmin ? "flex-row-reverse" : "flex-row"
+                                      }`}
+                                    >
+                                      {isAdmin ? (
+                                        <div className="w-7 h-7 rounded-full bg-neutral-950 text-amber-400 border border-amber-400/40 flex items-center justify-center text-[10px] font-serif font-bold shrink-0 mb-5">
+                                          A
+                                        </div>
+                                      ) : activeAvatar ? (
+                                        <img
+                                          src={activeAvatar}
+                                          alt={activeConv.customer_name}
+                                          className="w-7 h-7 rounded-full object-cover border border-neutral-300 shrink-0 mb-5"
+                                        />
+                                      ) : (
+                                        <div className="w-7 h-7 rounded-full bg-neutral-200 text-neutral-800 flex items-center justify-center text-[10px] font-serif font-bold shrink-0 mb-5">
+                                          {activeInitial}
+                                        </div>
+                                      )}
+
+                                      <div
+                                        className={`flex flex-col max-w-[75%] ${
+                                          isAdmin ? "items-end" : "items-start"
+                                        }`}
+                                      >
+                                        <div
+                                          className={`rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
+                                            isAdmin
+                                              ? "bg-neutral-950 text-white rounded-br-xs"
+                                              : "bg-white text-neutral-900 border border-neutral-200 rounded-bl-xs shadow-2xs"
+                                          }`}
+                                        >
+                                          <div className="text-[10px] font-mono font-bold uppercase tracking-wider opacity-65 mb-1">
+                                            {isAdmin ? "Admin (You)" : activeConv.customer_name}
+                                          </div>
+                                          <div className="whitespace-pre-wrap break-words">
+                                            {m.message}
+                                          </div>
+                                        </div>
+                                        <span className="text-[10px] font-mono text-neutral-400 mt-1 px-1">
+                                          {m.created_at
+                                            ? new Date(m.created_at).toLocaleString([], {
+                                                month: "short",
+                                                day: "numeric",
+                                                hour: "2-digit",
+                                                minute: "2-digit",
+                                              })
+                                            : ""}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </>
+                          );
+                        })()}
 
                         {/* Reply Input */}
                         <form

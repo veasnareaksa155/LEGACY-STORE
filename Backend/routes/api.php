@@ -70,6 +70,8 @@ Route::post('/promotions/validate', [PromotionController::class, 'validateCode']
 // Contact & Direct Client-Admin Chat Routes
 Route::post('/contact/messages', [ContactController::class, 'store']);
 Route::get('/contact/messages', [ContactController::class, 'userThread']);
+Route::delete('/contact/messages', [ContactController::class, 'clearUserThread']);
 Route::get('/admin/contact/conversations', [ContactController::class, 'adminConversations']);
 Route::post('/admin/contact/reply', [ContactController::class, 'adminReply']);
 Route::patch('/admin/contact/conversations/{key}/read', [ContactController::class, 'markRead']);
+Route::delete('/admin/contact/conversations/{key}', [ContactController::class, 'clearConversation']);
