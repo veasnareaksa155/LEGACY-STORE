@@ -24,6 +24,7 @@ import {
   fetchOrders,
   updateDeliveryLocation,
   updateOrderStatus,
+  loginUser,
 } from "../services/api";
 
 const DeliveryDriverPage = ({ onNavigateHome }) => {
@@ -109,38 +110,80 @@ const DeliveryDriverPage = ({ onNavigateHome }) => {
     isOnline,
   ]);
 
-  const handleDriverLogin = (e) => {
+  const handleDriverLogin = async (e) => {
     e.preventDefault();
     setIsLoggingIn(true);
+    const cleanEmail = emailInput.trim().toLowerCase();
 
-    setTimeout(() => {
-      const driverProfile = emailInput.includes("vibol")
-        ? {
-            name: "Vibol Logistics Express",
-            email: emailInput,
-            phone: "+855 12 777 666",
-            vehicle_tag: "PP-7712",
-            vehicle_model: "Honda ADV 160 • Black",
-            avatar_initial: "V",
-          }
-        : {
-            name: "Sokha Express Courier",
-            email: emailInput,
-            phone: "+855 12 888 999",
-            vehicle_tag: "PP-9921",
-            vehicle_model: "Lexus NX 350 • Obsidian",
-            avatar_initial: "S",
-          };
-
-      setCurrentDriver(driverProfile);
-      try {
+    try {
+      const res = await loginUser({
+        email: cleanEmail,
+        password: passwordInput,
+      });
+      const dbUser = res?.data || res;
+      if (dbUser && dbUser.id) {
+        if (dbUser.role && dbUser.role !== "driver" && dbUser.role !== "admin") {
+          message.error("This account does not have Delivery Driver access.");
+          setIsLoggingIn(false);
+          return;
+        }
+        const driverProfile = {
+          id: dbUser.id,
+          name: dbUser.name || "Courier Driver",
+          email: dbUser.email || cleanEmail,
+          phone: dbUser.phone || "+855 12 888 999",
+          vehicle_tag: dbUser.vehicle_tag || "PP-9921",
+          vehicle_model: "Maison Legacy Courier Fleet",
+          avatar_initial: String(dbUser.name || "D").trim().charAt(0).toUpperCase(),
+        };
+        setCurrentDriver(driverProfile);
         localStorage.setItem("alexandre_luxe_driver", JSON.stringify(driverProfile));
-      } catch (err) {
-        console.error(err);
+        message.success(`Welcome back, ${driverProfile.name}!`);
+        setIsLoggingIn(false);
+        return;
       }
-      setIsLoggingIn(false);
-      message.success(`Welcome back, ${driverProfile.name}!`);
-    }, 500);
+    } catch (err) {
+      // Allow built-in demo accounts if backend is offline or unseeded
+      const isDemo =
+        (cleanEmail === "driver@alexandreluxe.com" || cleanEmail === "vibol@alexandreluxe.com") &&
+        passwordInput === "driver123";
+      if (!isDemo) {
+        const msg =
+          err?.response?.data?.message ||
+          err?.message ||
+          "Invalid driver email or password.";
+        message.error(msg);
+        setIsLoggingIn(false);
+        return;
+      }
+    }
+
+    const demoProfile = cleanEmail.includes("vibol")
+      ? {
+          name: "Vibol Logistics Express",
+          email: cleanEmail,
+          phone: "+855 12 777 666",
+          vehicle_tag: "PP-7712",
+          vehicle_model: "Honda ADV 160 • Black",
+          avatar_initial: "V",
+        }
+      : {
+          name: "Sokha Express Courier",
+          email: cleanEmail,
+          phone: "+855 12 888 999",
+          vehicle_tag: "PP-9921",
+          vehicle_model: "Lexus NX 350 • Obsidian",
+          avatar_initial: "S",
+        };
+
+    setCurrentDriver(demoProfile);
+    try {
+      localStorage.setItem("alexandre_luxe_driver", JSON.stringify(demoProfile));
+    } catch (err) {
+      console.error(err);
+    }
+    setIsLoggingIn(false);
+    message.success(`Welcome back, ${demoProfile.name}!`);
   };
 
   const handleDriverLogout = () => {

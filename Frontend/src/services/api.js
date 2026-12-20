@@ -604,11 +604,13 @@ export const deleteOrder = async (id) => {
 // User Management API Functions
 export const loginUser = async (credentials) => {
   try {
+    return await requestFetch("/login", {
+      method: "POST",
+      body: JSON.stringify(credentials),
+    });
+  } catch (error) {
     const response = await api.post("/login", credentials);
     return response.data;
-  } catch (error) {
-    console.error("Error logging in:", error);
-    throw error;
   }
 };
 
@@ -642,11 +644,13 @@ export const fetchUsers = async () => {
 
 export const createUser = async (userData) => {
   try {
+    return await requestFetch("/users", {
+      method: "POST",
+      body: JSON.stringify(userData),
+    });
+  } catch (error) {
     const response = await api.post("/users", userData);
     return response.data;
-  } catch (error) {
-    console.error("Error creating user:", error);
-    throw error;
   }
 };
 

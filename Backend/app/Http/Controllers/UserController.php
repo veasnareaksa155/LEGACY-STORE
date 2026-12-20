@@ -135,6 +135,12 @@ class UserController extends Controller
 
         $existing = User::where('email', $validated['email'])->first();
         if ($existing) {
+            if ($request->is('*users*')) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This email address is already registered.'
+                ], 422);
+            }
             return response()->json([
                 'success' => true,
                 'message' => 'VIP Account recognized and authenticated successfully',

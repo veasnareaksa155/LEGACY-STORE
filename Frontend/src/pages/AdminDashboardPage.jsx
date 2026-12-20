@@ -1638,30 +1638,29 @@ const AdminDashboardPage = ({
           created_at: new Date().toISOString(),
         };
 
-        try {
-          const res = await createUser({
-            ...values,
-            password: values.password || "password123",
-          });
-          if (res?.data) {
-            setUsers((prev) => [
-              res.data,
-              ...prev.filter((u) => u.id !== res.data.id),
-            ]);
-          } else {
-            setUsers((prev) => [newUserObj, ...prev]);
-          }
-        } catch (apiErr) {
-          console.warn(
-            "API create failed, adding user to local state:",
-            apiErr,
-          );
-          setUsers((prev) => [newUserObj, ...prev]);
+        const res = await createUser({
+          name: values.name,
+          email: values.email,
+          role: values.role || "user",
+          phone: values.phone || null,
+          vehicle_tag:
+            values.vehicle_tag || (values.role === "driver" ? "PP-9921" : null),
+          tier:
+            values.role === "driver" ? "COURIER DRIVER" : "BLACK DIAMOND VIP",
+          password: values.password || "password123",
+        });
+
+        const createdUser = res?.data || res;
+        if (createdUser && createdUser.id) {
+          setUsers((prev) => [
+            createdUser,
+            ...prev.filter((u) => u.id !== createdUser.id),
+          ]);
         }
 
         notification.success({
-          message: "USER REGISTERED",
-          description: `New ${values.role === "driver" ? "Delivery Driver" : "user"} account created for ${values.name}!`,
+          message: values.role === "driver" ? "DRIVER REGISTERED" : "USER REGISTERED",
+          description: `New ${values.role === "driver" ? "Delivery Driver" : "user"} account saved to database for ${values.name}!`,
           placement: "bottomRight",
         });
       }
