@@ -1736,7 +1736,7 @@ const CheckoutModal = ({
           setBakongModalOpen(false);
           setPolling(false);
         }}
-        closeIcon={<CloseOutlined style={{ color: "#111111", fontSize: "14px" }} />}
+        closable={false}
         footer={null}
         width={440}
         centered
@@ -1745,6 +1745,17 @@ const CheckoutModal = ({
       >
         {/* Clean Luxury Bakong KHQR Header */}
         <div className="px-6 pt-6 pb-4 bg-white border-b border-neutral-100 text-center relative">
+          <button
+            type="button"
+            onClick={() => {
+              setBakongModalOpen(false);
+              setPolling(false);
+            }}
+            aria-label="Close Bakong KHQR Modal"
+            className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-900 text-neutral-900 hover:text-white border border-neutral-200 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <CloseOutlined className="text-xs" />
+          </button>
           <div className="flex items-center justify-center gap-2 mb-1">
             <span className="w-6 h-6 rounded-full bg-[#d91424] text-white flex items-center justify-center font-mono font-black text-[10px] shadow-sm shrink-0">
               KH
