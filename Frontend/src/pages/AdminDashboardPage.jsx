@@ -63,6 +63,10 @@ import {
   CloudUploadOutlined,
   StarFilled,
   CameraOutlined,
+  DownloadOutlined,
+  PrinterOutlined,
+  FileTextOutlined,
+  CalendarOutlined,
 } from "@ant-design/icons";
 import {
   getSiteContent,
@@ -323,6 +327,13 @@ const AdminDashboardPage = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [productCategoryFilter, setProductCategoryFilter] = useState("all");
   const [productStockFilter, setProductStockFilter] = useState("all");
+
+  // Analytics & Report Period States
+  const [reportPeriod, setReportPeriod] = useState("monthly"); // 'daily' | 'weekly' | 'monthly' | 'yearly' | 'all'
+  const [selectedReportMonth, setSelectedReportMonth] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  });
 
   // Orders Search & Filter States
   const [orderSearchTerm, setOrderSearchTerm] = useState("");
@@ -2879,12 +2890,22 @@ const AdminDashboardPage = ({
                           6-Month performance overview & transaction volumes.
                         </p>
                       </div>
-                      <Tag
-                        color="emerald"
-                        className="font-bold text-[10px] uppercase font-mono px-3 py-1 rounded-full border-emerald-200"
-                      >
-                        <RiseOutlined className="mr-1" /> +34% GROWTH
-                      </Tag>
+                      <div className="flex items-center gap-2">
+                        <Tag
+                          color="emerald"
+                          className="font-bold text-[10px] uppercase font-mono px-3 py-1 rounded-full border-emerald-200 m-0"
+                        >
+                          <RiseOutlined className="mr-1" /> +34% GROWTH
+                        </Tag>
+                        <Button
+                          size="small"
+                          icon={<DownloadOutlined />}
+                          onClick={() => setActiveTab("analytics")}
+                          className="rounded-full font-mono font-bold text-[10px] uppercase border-neutral-300 text-neutral-800 hover:border-black hover:text-black"
+                        >
+                          Monthly Report
+                        </Button>
+                      </div>
                     </div>
 
                     {/* Bar Visual Analytics Graph */}
@@ -3707,32 +3728,91 @@ const AdminDashboardPage = ({
             </div>
           )}
 
-          {/* TAB 7: ANALYTICS */}
+          {/* TAB 7: ANALYTICS & REPORTS */}
           {activeTab === "analytics" && (() => {
-            const avgOrderValue = orders.length
-              ? totalRevenue / orders.length
+            const now = new Date();
+            const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+            // Build available month options from orders + last 6 months
+            const monthKeySet = new Set([currentMonthKey]);
+            for (let i = 1; i <= 5; i++) {
+              const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+              monthKeySet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+            }
+            orders.forEach((o) => {
+              if (o.created_at) {
+                const d = new Date(o.created_at);
+                if (!Number.isNaN(d.getTime())) {
+                  monthKeySet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+                }
+              }
+            });
+            const availableMonths = Array.from(monthKeySet).sort((a, b) => b.localeCompare(a));
+
+            const formatMonthLabel = (key) => {
+              const [y, m] = key.split("-");
+              const d = new Date(Number(y), Number(m) - 1, 1);
+              return d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+            };
+
+            // Filter orders by selected report period
+            const filteredOrders = orders.filter((o) => {
+              if (reportPeriod === "all") return true;
+              const d = o.created_at ? new Date(o.created_at) : null;
+              if (!d || Number.isNaN(d.getTime())) return reportPeriod === "all";
+
+              if (reportPeriod === "daily") {
+                return (
+                  d.getFullYear() === now.getFullYear() &&
+                  d.getMonth() === now.getMonth() &&
+                  d.getDate() === now.getDate()
+                );
+              }
+              if (reportPeriod === "weekly") {
+                const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                return d >= weekAgo && d <= now;
+              }
+              if (reportPeriod === "monthly") {
+                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+                return key === selectedReportMonth;
+              }
+              if (reportPeriod === "yearly") {
+                return d.getFullYear() === now.getFullYear();
+              }
+              return true;
+            });
+
+            const periodRevenue = filteredOrders.reduce(
+              (sum, o) => sum + Number(o.total_amount || 0),
+              0,
+            );
+            const periodCompleted = filteredOrders.filter((o) =>
+              ["completed", "delivered"].includes(String(o.status || "").toLowerCase()),
+            ).length;
+            const avgOrderValue = filteredOrders.length
+              ? periodRevenue / filteredOrders.length
               : 0;
-            const fulfillmentRate = orders.length
-              ? Math.round((completedOrders / orders.length) * 100)
-              : 100;
+            const fulfillmentRate = filteredOrders.length
+              ? Math.round((periodCompleted / filteredOrders.length) * 100)
+              : 0;
             const totalInventoryValue = products.reduce(
               (sum, p) => sum + Number(p.price || 0) * Number(p.stock || 0),
               0,
             );
 
-            const bakongOrders = orders.filter((o) =>
+            const bakongOrders = filteredOrders.filter((o) =>
               String(o.payment_method || "").toLowerCase().includes("bakong") ||
               String(o.payment_method || "").toLowerCase().includes("khqr"),
             ).length;
-            const cardOrders = orders.filter((o) =>
+            const cardOrders = filteredOrders.filter((o) =>
               String(o.payment_method || "").toLowerCase().includes("card") ||
               String(o.payment_method || "").toLowerCase().includes("stripe"),
             ).length;
-            const codOrders = Math.max(0, orders.length - bakongOrders - cardOrders);
+            const codOrders = Math.max(0, filteredOrders.length - bakongOrders - cardOrders);
 
-            const pendingCount = orders.filter((o) => (o.status || "pending") === "pending").length;
-            const processingCount = orders.filter((o) => o.status === "processing").length;
-            const shippedCount = orders.filter((o) => o.status === "shipped").length;
+            const pendingCount = filteredOrders.filter((o) => (o.status || "pending") === "pending").length;
+            const processingCount = filteredOrders.filter((o) => o.status === "processing").length;
+            const shippedCount = filteredOrders.filter((o) => o.status === "shipped").length;
 
             const inStockCount = products.filter((p) => Number(p.stock || 0) > 5).length;
             const lowStockCount = products.filter((p) => {
@@ -3741,25 +3821,263 @@ const AdminDashboardPage = ({
             }).length;
             const outOfStockCount = products.filter((p) => Number(p.stock || 0) === 0).length;
 
+            // Monthly breakdown rows across all available months
+            const monthlyBreakdown = availableMonths.map((mKey) => {
+              const mOrders = orders.filter((o) => {
+                if (!o.created_at) return false;
+                const d = new Date(o.created_at);
+                if (Number.isNaN(d.getTime())) return false;
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}` === mKey;
+              });
+              const mRev = mOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+              const mDone = mOrders.filter((o) =>
+                ["completed", "delivered"].includes(String(o.status || "").toLowerCase()),
+              ).length;
+              const mBakong = mOrders.filter((o) =>
+                String(o.payment_method || "").toLowerCase().includes("bakong") ||
+                String(o.payment_method || "").toLowerCase().includes("khqr"),
+              ).length;
+              return {
+                key: mKey,
+                label: formatMonthLabel(mKey),
+                ordersCount: mOrders.length,
+                completedCount: mDone,
+                bakongCount: mBakong,
+                revenue: mRev,
+                avgValue: mOrders.length ? mRev / mOrders.length : 0,
+              };
+            });
+
+            const periodTitle =
+              reportPeriod === "daily"
+                ? `Today (${now.toLocaleDateString("en-US")})`
+                : reportPeriod === "weekly"
+                  ? "Last 7 Days"
+                  : reportPeriod === "monthly"
+                    ? formatMonthLabel(selectedReportMonth)
+                    : reportPeriod === "yearly"
+                      ? `Year ${now.getFullYear()}`
+                      : "All Time";
+
+            const handleDownloadCsvReport = () => {
+              const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+              const rows = [
+                ["ALEXANDRE LUXE / LEGACY STORE - SALES & REVENUE REPORT"],
+                ["Report Period", periodTitle],
+                ["Generated At", new Date().toLocaleString()],
+                [],
+                ["SUMMARY METRICS"],
+                ["Total Orders", filteredOrders.length],
+                ["Gross Revenue (USD)", periodRevenue.toFixed(2)],
+                ["Average Order Value (USD)", avgOrderValue.toFixed(2)],
+                ["Fulfillment Rate (%)", `${fulfillmentRate}%`],
+                ["Bakong KHQR Orders", bakongOrders],
+                ["Card Orders", cardOrders],
+                ["Cash on Delivery Orders", codOrders],
+                [],
+                ["MONTHLY BREAKDOWN"],
+                ["Month", "Orders", "Completed", "Bakong KHQR", "Revenue (USD)", "Avg Order (USD)"],
+                ...monthlyBreakdown.map((m) => [
+                  m.label,
+                  m.ordersCount,
+                  m.completedCount,
+                  m.bakongCount,
+                  m.revenue.toFixed(2),
+                  m.avgValue.toFixed(2),
+                ]),
+                [],
+                ["ORDER DETAILS (" + periodTitle + ")"],
+                ["Order #", "Date", "Customer", "Email", "Payment Method", "Status", "Total (USD)"],
+                ...filteredOrders.map((o) => [
+                  o.order_number || `LX-${o.id}`,
+                  o.created_at ? new Date(o.created_at).toLocaleString() : "",
+                  o.customer_name || o.name || "Guest",
+                  o.customer_email || o.email || "",
+                  o.payment_method || "bakong",
+                  o.status || "pending",
+                  Number(o.total_amount || 0).toFixed(2),
+                ]),
+              ];
+
+              const csvContent = "\uFEFF" + rows.map((r) => r.map(esc).join(",")).join("\r\n");
+              const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              const slug = periodTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+              a.href = url;
+              a.download = `legacy-store-report-${slug}.csv`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+
+              notification.success({
+                message: "REPORT DOWNLOADED",
+                description: `Saved legacy-store-report-${slug}.csv (${filteredOrders.length} orders).`,
+                placement: "bottomRight",
+              });
+            };
+
+            const handlePrintReport = () => {
+              const win = window.open("", "_blank", "width=960,height=780");
+              if (!win) return;
+              const orderRowsHtml = filteredOrders
+                .map(
+                  (o) => `
+                  <tr>
+                    <td>${o.order_number || `LX-${o.id}`}</td>
+                    <td>${o.created_at ? new Date(o.created_at).toLocaleDateString() : "-"}</td>
+                    <td>${o.customer_name || o.name || "Guest"}</td>
+                    <td>${(o.payment_method || "bakong").toUpperCase()}</td>
+                    <td>${(o.status || "pending").toUpperCase()}</td>
+                    <td style="text-align:right;font-weight:700">$${Number(o.total_amount || 0).toFixed(2)}</td>
+                  </tr>`,
+                )
+                .join("");
+
+              const monthlyRowsHtml = monthlyBreakdown
+                .map(
+                  (m) => `
+                  <tr>
+                    <td>${m.label}</td>
+                    <td style="text-align:center">${m.ordersCount}</td>
+                    <td style="text-align:center">${m.completedCount}</td>
+                    <td style="text-align:center">${m.bakongCount}</td>
+                    <td style="text-align:right;font-weight:700">$${m.revenue.toFixed(2)}</td>
+                  </tr>`,
+                )
+                .join("");
+
+              win.document.write(`
+                <!DOCTYPE html>
+                <html>
+                  <head>
+                    <title>LEGACY STORE - Sales Report (${periodTitle})</title>
+                    <style>
+                      body { font-family: system-ui, -apple-system, sans-serif; color: #111; padding: 28px; max-width: 900px; margin: 0 auto; }
+                      h1 { margin: 0; font-size: 22px; letter-spacing: 1px; }
+                      .sub { color: #666; font-size: 12px; margin: 4px 0 20px; }
+                      .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+                      .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px; }
+                      .card .lbl { font-size: 10px; text-transform: uppercase; color: #666; }
+                      .card .val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+                      h2 { font-size: 14px; text-transform: uppercase; border-bottom: 2px solid #111; padding-bottom: 6px; margin-top: 24px; }
+                      table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+                      th, td { border-bottom: 1px solid #eee; padding: 8px 6px; text-align: left; }
+                      th { background: #f8f8f8; font-size: 10px; text-transform: uppercase; color: #555; }
+                      @media print { body { padding: 10px; } }
+                    </style>
+                  </head>
+                  <body>
+                    <h1>LEGACY STORE — REVENUE & SALES REPORT</h1>
+                    <div class="sub">Period: <strong>${periodTitle}</strong> • Generated: ${new Date().toLocaleString()}</div>
+                    <div class="grid">
+                      <div class="card"><div class="lbl">Gross Revenue</div><div class="val">$${periodRevenue.toFixed(2)}</div></div>
+                      <div class="card"><div class="lbl">Orders</div><div class="val">${filteredOrders.length}</div></div>
+                      <div class="card"><div class="lbl">Avg Order Value</div><div class="val">$${avgOrderValue.toFixed(2)}</div></div>
+                      <div class="card"><div class="lbl">Fulfillment Rate</div><div class="val">${fulfillmentRate}%</div></div>
+                    </div>
+                    <h2>Monthly Breakdown</h2>
+                    <table>
+                      <thead><tr><th>Month</th><th style="text-align:center">Orders</th><th style="text-align:center">Completed</th><th style="text-align:center">Bakong KHQR</th><th style="text-align:right">Revenue</th></tr></thead>
+                      <tbody>${monthlyRowsHtml}</tbody>
+                    </table>
+                    <h2>Order Ledger (${periodTitle})</h2>
+                    <table>
+                      <thead><tr><th>Order #</th><th>Date</th><th>Customer</th><th>Payment</th><th>Status</th><th style="text-align:right">Total</th></tr></thead>
+                      <tbody>${orderRowsHtml || '<tr><td colspan="6" style="text-align:center;color:#888">No orders in this period</td></tr>'}</tbody>
+                    </table>
+                  </body>
+                </html>
+              `);
+              win.document.close();
+              setTimeout(() => {
+                win.focus();
+                win.print();
+              }, 250);
+            };
+
             return (
               <div className="space-y-6">
-                {/* Header */}
-                <div className="bg-white p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <h2 className="text-xl font-black font-serif uppercase tracking-tight text-neutral-900 m-0">
-                      REVENUE & SALES ANALYTICS
-                    </h2>
-                    <p className="text-xs text-neutral-500 font-light mt-1 mb-0">
-                      Live store performance across orders, inventory, and payment methods.
-                    </p>
+                {/* Header & Export Actions */}
+                <div className="bg-white p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-2xs space-y-4">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                      <h2 className="text-xl font-black font-serif uppercase tracking-tight text-neutral-900 m-0">
+                        REVENUE & SALES REPORTS
+                      </h2>
+                      <p className="text-xs text-neutral-500 font-light mt-1 mb-0">
+                        Filter store performance by day, week, month, or year and download CSV / PDF reports.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        icon={<DownloadOutlined />}
+                        onClick={handleDownloadCsvReport}
+                        className="rounded-xl font-bold text-xs uppercase bg-neutral-950 text-white hover:bg-neutral-800 border-neutral-950 h-9 px-4"
+                      >
+                        Download CSV Report
+                      </Button>
+                      <Button
+                        icon={<PrinterOutlined />}
+                        onClick={handlePrintReport}
+                        className="rounded-xl font-bold text-xs uppercase border-neutral-300 text-neutral-800 hover:text-black hover:border-black h-9 px-4"
+                      >
+                        Print / PDF Report
+                      </Button>
+                      <Button
+                        icon={<ReloadOutlined />}
+                        onClick={onRefreshData}
+                        className="rounded-xl font-bold text-xs uppercase border-neutral-300 text-neutral-800 hover:text-black hover:border-black h-9 px-3"
+                      >
+                        Refresh
+                      </Button>
+                    </div>
                   </div>
-                  <Button
-                    icon={<ReloadOutlined />}
-                    onClick={onRefreshData}
-                    className="rounded-xl font-bold text-xs uppercase border-neutral-300 text-neutral-800 hover:text-black hover:border-black h-9 px-4"
-                  >
-                    Refresh Data
-                  </Button>
+
+                  {/* Period Selector Bar */}
+                  <div className="pt-3 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-3">
+                    <div className="inline-flex flex-wrap p-1 bg-neutral-100 rounded-xl border border-neutral-200 gap-1">
+                      {[
+                        { id: "daily", label: "Daily" },
+                        { id: "weekly", label: "Weekly" },
+                        { id: "monthly", label: "Monthly" },
+                        { id: "yearly", label: "Yearly" },
+                        { id: "all", label: "All Time" },
+                      ].map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => setReportPeriod(p.id)}
+                          className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition-all cursor-pointer ${
+                            reportPeriod === p.id
+                              ? "bg-neutral-950 text-white shadow-xs"
+                              : "text-neutral-600 hover:text-black"
+                          }`}
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                      {reportPeriod === "monthly" && (
+                        <Select
+                          value={selectedReportMonth}
+                          onChange={(val) => setSelectedReportMonth(val)}
+                          className="min-w-[180px] font-mono text-xs"
+                          options={availableMonths.map((mKey) => ({
+                            value: mKey,
+                            label: formatMonthLabel(mKey),
+                          }))}
+                        />
+                      )}
+                      <span className="text-[11px] font-mono font-bold text-neutral-600 bg-neutral-100 px-3 py-1.5 rounded-lg border border-neutral-200 flex items-center gap-1.5">
+                        <CalendarOutlined />
+                        <span>{periodTitle} • {filteredOrders.length} Orders</span>
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
                 {/* 4 KPI Cards */}
@@ -3775,13 +4093,13 @@ const AdminDashboardPage = ({
                         </div>
                       </div>
                       <div className="text-2xl font-black font-mono text-neutral-950">
-                        ${totalRevenue.toLocaleString(undefined, {
+                        ${periodRevenue.toLocaleString(undefined, {
                           minimumFractionDigits: 2,
                           maximumFractionDigits: 2,
                         })}
                       </div>
                       <span className="text-[11px] font-mono text-emerald-700 block">
-                        From {orders.length} total orders
+                        From {filteredOrders.length} orders ({periodTitle})
                       </span>
                     </div>
                   </Col>
@@ -3819,7 +4137,7 @@ const AdminDashboardPage = ({
                         {fulfillmentRate}%
                       </div>
                       <span className="text-[11px] font-mono text-sky-600 block">
-                        {completedOrders} delivered orders
+                        {periodCompleted} delivered orders
                       </span>
                     </div>
                   </Col>
@@ -3907,7 +4225,7 @@ const AdminDashboardPage = ({
                           <span className="font-bold text-indigo-600">{bakongOrders} orders</span>
                         </div>
                         <Progress
-                          percent={orders.length ? Math.round((bakongOrders / orders.length) * 100) : 0}
+                          percent={filteredOrders.length ? Math.round((bakongOrders / filteredOrders.length) * 100) : 0}
                           strokeColor="#4f46e5"
                           showInfo={false}
                           size="small"
@@ -3918,7 +4236,7 @@ const AdminDashboardPage = ({
                           <span className="font-bold text-sky-600">{cardOrders} orders</span>
                         </div>
                         <Progress
-                          percent={orders.length ? Math.round((cardOrders / orders.length) * 100) : 0}
+                          percent={filteredOrders.length ? Math.round((cardOrders / filteredOrders.length) * 100) : 0}
                           strokeColor="#0284c7"
                           showInfo={false}
                           size="small"
@@ -3929,7 +4247,7 @@ const AdminDashboardPage = ({
                           <span className="font-bold text-emerald-600">{codOrders} orders</span>
                         </div>
                         <Progress
-                          percent={orders.length ? Math.round((codOrders / orders.length) * 100) : 0}
+                          percent={filteredOrders.length ? Math.round((codOrders / filteredOrders.length) * 100) : 0}
                           strokeColor="#10b981"
                           showInfo={false}
                           size="small"
@@ -3955,7 +4273,7 @@ const AdminDashboardPage = ({
                         </div>
                         <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
                           <span className="text-lg font-black font-mono text-emerald-700 block">
-                            {completedOrders}
+                            {periodCompleted}
                           </span>
                           <span className="text-[10px] font-mono font-bold text-emerald-800 uppercase">
                             Delivered
@@ -3965,6 +4283,77 @@ const AdminDashboardPage = ({
                     </div>
                   </Col>
                 </Row>
+
+                {/* Monthly Performance & Report Table */}
+                <div className="bg-white p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-2xs space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-100 pb-3">
+                    <div className="flex items-center gap-2">
+                      <FileTextOutlined className="text-neutral-800 text-base" />
+                      <div>
+                        <h3 className="text-sm font-extrabold uppercase font-serif tracking-wider text-neutral-900 m-0">
+                          MONTHLY REVENUE REPORT
+                        </h3>
+                        <p className="text-[11px] text-neutral-500 m-0">
+                          Click any month to filter the report above, or export as CSV / PDF.
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      size="small"
+                      icon={<DownloadOutlined />}
+                      onClick={handleDownloadCsvReport}
+                      className="rounded-lg font-mono font-bold text-[11px] uppercase border-neutral-300 text-neutral-800 hover:border-black hover:text-black"
+                    >
+                      Export CSV
+                    </Button>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse font-mono text-xs">
+                      <thead>
+                        <tr className="border-b border-neutral-200 text-[10px] uppercase tracking-wider text-neutral-500">
+                          <th className="py-2.5 px-3">Month</th>
+                          <th className="py-2.5 px-3 text-center">Orders</th>
+                          <th className="py-2.5 px-3 text-center">Delivered</th>
+                          <th className="py-2.5 px-3 text-center">Bakong KHQR</th>
+                          <th className="py-2.5 px-3 text-right">Avg Order</th>
+                          <th className="py-2.5 px-3 text-right">Revenue</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-neutral-100">
+                        {monthlyBreakdown.map((m) => {
+                          const isSelected =
+                            reportPeriod === "monthly" && selectedReportMonth === m.key;
+                          return (
+                            <tr
+                              key={m.key}
+                              onClick={() => {
+                                setReportPeriod("monthly");
+                                setSelectedReportMonth(m.key);
+                              }}
+                              className={`cursor-pointer transition-colors ${
+                                isSelected
+                                  ? "bg-neutral-950 text-white"
+                                  : "hover:bg-neutral-50 text-neutral-800"
+                              }`}
+                            >
+                              <td className="py-3 px-3 font-bold">{m.label}</td>
+                              <td className="py-3 px-3 text-center">{m.ordersCount}</td>
+                              <td className="py-3 px-3 text-center">{m.completedCount}</td>
+                              <td className="py-3 px-3 text-center">{m.bakongCount}</td>
+                              <td className="py-3 px-3 text-right">
+                                ${m.avgValue.toFixed(2)}
+                              </td>
+                              <td className="py-3 px-3 text-right font-black">
+                                ${m.revenue.toFixed(2)}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
 
                 {/* Inventory Health Strip */}
                 <div className="bg-white p-5 rounded-2xl border border-indigo-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
