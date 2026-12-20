@@ -1830,10 +1830,12 @@ const AdminDashboardPage = ({
       const catSlug = (
         p.category?.slug ||
         p.category_slug ||
-        p.category?.name ||
         ""
       ).toLowerCase();
-      if (catSlug !== productCategoryFilter.toLowerCase()) {
+      const catName = (p.category?.name || "").toLowerCase();
+      const catId = String(p.category_id || p.category?.id || "");
+      const target = productCategoryFilter.toLowerCase();
+      if (catSlug !== target && catName !== target && catId !== target) {
         return false;
       }
     }
@@ -3081,12 +3083,15 @@ const AdminDashboardPage = ({
                     <Select
                       value={productCategoryFilter}
                       onChange={setProductCategoryFilter}
-                      className="w-36 h-10 font-medium text-xs"
+                      className="w-40 h-10 font-medium text-xs"
                       options={[
                         { value: "all", label: "All Categories" },
-                        { value: "shirt", label: "Shirts" },
-                        { value: "t-shirt", label: "T-Shirts" },
-                        { value: "shoes", label: "Shoes" },
+                        ...(Array.isArray(categories)
+                          ? categories.map((c) => ({
+                              value: String(c.slug || c.id || c.name || "").toLowerCase(),
+                              label: c.name || c.slug || "Category",
+                            }))
+                          : []),
                       ]}
                     />
 
