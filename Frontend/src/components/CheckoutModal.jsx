@@ -1736,6 +1736,7 @@ const CheckoutModal = ({
           setBakongModalOpen(false);
           setPolling(false);
         }}
+        closeIcon={<CloseOutlined style={{ color: "#111111", fontSize: "14px" }} />}
         footer={null}
         width={440}
         centered
