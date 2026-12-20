@@ -16,6 +16,7 @@ import ProductGrid from "./components/ProductGrid";
 
 import DeliveryTrackingModal from "./components/DeliveryTrackingModal";
 import LuxuryLoader from "./components/LuxuryLoader";
+import FloatingChatWidget from "./components/FloatingChatWidget";
 
 // Full View Pages
 import HomePage from "./pages/HomePage";
@@ -1168,6 +1169,9 @@ function App() {
             onNavigatePage={setActivePage}
           />
         </div>
+
+        {/* Floating Client-Admin Direct Chat Button */}
+        <FloatingChatWidget currentUser={currentUser} />
       </div>
     </ConfigProvider>
   );
